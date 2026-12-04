@@ -21,21 +21,29 @@ import { BUTTON_SECONDARY } from '@/components/ui/styles';
 import { DEFAULT_VISUAL_CONFIG, VISUAL_CONFIG_MAX_BYTES, VISUAL_CONFIG_VERSION, unwrapVisualConfig, type VisualConfig } from '@/lib/visual/config';
 
 interface TransferProps {
+  /** Brouillon actuel, à exporter. */
   draft: VisualConfig;
   /** Remplace le brouillon (import ou réinitialisation). */
   onReplace: (config: VisualConfig, notice: string) => void;
 }
 
+/** Trois blocs : Exporter, Importer, Réinitialiser. */
 export default function Transfer({ draft, onReplace }: TransferProps) {
+  // Texte collé dans la zone d'import.
   const [source, setSource] = useState('');
+  // Message d'erreur de l'import, ou `null`.
   const [importError, setImportError] = useState<string | null>(null);
+  // Vrai pendant 2 s après une copie réussie (le bouton affiche « Copié »).
   const [copied, setCopied] = useState(false);
+  // Vrai quand la demande de confirmation de réinitialisation est affichée.
   const [confirmingReset, setConfirmingReset] = useState(false);
 
   // Sans date d'enregistrement : le texte exporté ne dépend que du brouillon,
   // et deux exports d'une même configuration sont identiques.
+  // `null, 2` : JSON indenté de deux espaces, lisible par un humain.
   const exported = JSON.stringify({ version: VISUAL_CONFIG_VERSION, config: draft }, null, 2);
 
+  /** Copie le JSON exporté dans le presse-papiers. */
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(exported);
@@ -46,13 +54,19 @@ export default function Transfer({ draft, onReplace }: TransferProps) {
     }
   };
 
+  /** Lit un texte JSON et, s'il est valide, en fait le nouveau brouillon. */
   const importText = (text: string) => {
+    // Texte vide ou blanc : rien à importer.
     if (text.trim() === '') return;
+    // Même plafond que celui de l'API : inutile d'analyser un texte que le
+    // serveur refuserait de toute façon.
     if (text.length > VISUAL_CONFIG_MAX_BYTES) {
       setImportError('Ce fichier est trop volumineux pour être une configuration.');
       return;
     }
     try {
+      // Seul `JSON.parse` peut lever une erreur ici ; `unwrapVisualConfig`
+      // corrige les valeurs au lieu de les refuser.
       onReplace(unwrapVisualConfig(JSON.parse(text)), 'Configuration importée dans le brouillon.');
       setSource('');
       setImportError(null);
@@ -61,7 +75,9 @@ export default function Transfer({ draft, onReplace }: TransferProps) {
     }
   };
 
+  /** Lit le fichier choisi et l'importe comme un texte collé. */
   const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    // Premier fichier sélectionné (le champ n'en accepte qu'un).
     const file = event.target.files?.[0];
     // Permet de réimporter le même fichier juste après.
     event.target.value = '';
@@ -76,10 +92,14 @@ export default function Transfer({ draft, onReplace }: TransferProps) {
           Exporter
         </h3>
         <p className="rg-hint">Le brouillon en cours, pour le conserver ou le reprendre plus tard.</p>
+        {/* `tabIndex={0}` : bloc atteignable au clavier, donc défilable aux
+            flèches quand le JSON dépasse sa hauteur. */}
         <pre className="rg-code" tabIndex={0} aria-label="Configuration au format JSON">
           {exported}
         </pre>
         <div className="rg-row">
+          {/* URL `data:` : le fichier est fabriqué dans le navigateur à partir
+              du texte, sans requête au serveur ; `download` impose le nom. */}
           <a className={BUTTON_SECONDARY} href={`data:application/json;charset=utf-8,${encodeURIComponent(exported)}`} download="regie-lumiere.json">
             Télécharger le fichier
           </a>
@@ -120,6 +140,8 @@ export default function Transfer({ draft, onReplace }: TransferProps) {
           <button type="button" className={BUTTON_SECONDARY} onClick={() => importText(source)} disabled={source.trim() === ''}>
             Importer le texte
           </button>
+          {/* Le vrai champ fichier est masqué visuellement ; le libellé,
+              habillé en bouton, l'ouvre au clic. */}
           <label className={`${BUTTON_SECONDARY} rg-file`}>
             Choisir un fichier
             <input type="file" accept="application/json,.json" onChange={importFile} className="sr-only" />
@@ -133,6 +155,8 @@ export default function Transfer({ draft, onReplace }: TransferProps) {
           Réinitialiser
         </h3>
         <p className="rg-hint">Ramène le brouillon à l’état d’origine du site : fond de points, lumières éteintes.</p>
+        {/* Action en deux temps : un premier clic demande confirmation, pour
+            éviter d'effacer le brouillon par mégarde. */}
         {confirmingReset ? (
           <div className="rg-row" role="group" aria-label="Confirmer la réinitialisation">
             <button

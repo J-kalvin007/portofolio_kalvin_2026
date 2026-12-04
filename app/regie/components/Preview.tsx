@@ -27,20 +27,30 @@ import { lightFieldSettings, visualAttributes, visualInlineStyle } from '@/lib/v
 import { useThemeStore } from '@/lib/useTheme';
 
 interface PreviewProps {
+  /** Brouillon en cours d'édition (non publié). */
   config: VisualConfig;
+  /** Reçoit la cadence d'affichage mesurée (mode diagnostic). */
   onStats?: (stats: LightFieldStats) => void;
 }
 
+/** Zone d'aperçu : applique le brouillon à un petit fragment de page. */
 export default function Preview({ config, onStats }: PreviewProps) {
   // Les tuiles et la couleur des lumières dépendent du thème affiché.
   const isDark = useThemeStore((state) => state.isDark);
 
+  // Trois traductions du brouillon, recalculées seulement quand il change
+  // (`useMemo`) : variables CSS en ligne, attributs `data-vx-*`, et réglages
+  // des lumières. Garder la même référence évite aussi de réinstaller les
+  // écouteurs de `LightField` à chaque rendu.
   const style = useMemo(() => visualInlineStyle(config, isDark ? 'dark' : 'light') as CSSProperties, [config, isDark]);
   const attributes = useMemo(() => visualAttributes(config), [config]);
   const settings = useMemo(() => lightFieldSettings(config), [config]);
 
   return (
+    // Variables et attributs posés ICI (et non sur <html>) : le brouillon ne
+    // s'applique qu'à cette zone.
     <div className="rg-stage" style={style} {...attributes}>
+      {/* `origin="host"` : les tuiles sont calées sur cette zone, pas sur la page. */}
       <LightField settings={settings} origin="host" onStats={onStats} />
 
       <p className={OVERLINE}>Aperçu en direct</p>
@@ -58,6 +68,7 @@ export default function Preview({ config, onStats }: PreviewProps) {
         <button type="button" className={BUTTON_SECONDARY}>
           Bouton secondaire
         </button>
+        {/* Lien de démonstration : le clic est neutralisé, il ne mène nulle part. */}
         <a href="#apercu" onClick={(event) => event.preventDefault()} className={LINK_SECONDARY}>
           Lien du site
         </a>

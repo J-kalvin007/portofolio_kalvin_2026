@@ -37,7 +37,9 @@ import { readPublishedVisualConfig } from '@/lib/visual/store';
    Doivent correspondre à `--ds-canvas` (app/design-system.css).
    ═══════════════════════════════════════════════ */
 
+/** Fond du thème clair : teinte de la barre d'adresse mobile en mode clair. */
 const LIGHT_BACKGROUND = '#EEF0EF';
+/** Fond du thème sombre : teinte de la barre d'adresse mobile en mode sombre. */
 const DARK_BACKGROUND = '#0E1115';
 
 /**
@@ -48,7 +50,10 @@ const DARK_BACKGROUND = '#0E1115';
  * l'application et le téléphone qui l'affiche.
  */
 export const viewport: Viewport = {
+  // Le site sait s'afficher dans les deux thèmes.
   colorScheme: 'light dark',
+  // Une `<meta name="theme-color">` par préférence système : le navigateur
+  // choisit celle qui correspond au thème du téléphone.
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: LIGHT_BACKGROUND },
     { media: '(prefers-color-scheme: dark)', color: DARK_BACKGROUND },
@@ -73,6 +78,7 @@ const KEYWORDS = [
  * @param params Contient la locale ('fr' ou 'en') provenant de l'URL.
  */
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  // Langue validée (404 si inconnue) ; voir `i18n/params.ts`.
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: 'seo.site' });
 
@@ -121,7 +127,9 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
     // redéclare en entier (lib/seo.ts) : Next.js remplace cet objet, il ne le complète pas.
     openGraph: {
       type: 'website',
+      // Format attendu par OpenGraph : « fr_FR », « en_US »…
       locale: OPEN_GRAPH_LOCALES[locale],
+      // Les autres langues disponibles (ici, celle qui n'est pas affichée).
       alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => OPEN_GRAPH_LOCALES[l]),
       title,
       description,
@@ -148,6 +156,8 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
       googleBot: {
         index: !IS_PREVIEW_DEPLOYMENT,
         follow: true,
+        // -1 = aucune limite : aperçu vidéo et extrait de texte de toute
+        // longueur ; 'large' = vignette d'image en grand format autorisée.
         'max-video-preview': -1,
         'max-image-preview': 'large',
         'max-snippet': -1,
@@ -161,12 +171,18 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
  * @description Indique à Next.js quelles langues doivent être pré-rendues statiquement lors du build.
  */
 export function generateStaticParams() {
+  // ['fr', 'en'] → [{ locale: 'fr' }, { locale: 'en' }] : une version par langue.
   return routing.locales.map((locale) => ({ locale }));
 }
 
 /**
  * @component LocaleLayout
- * Le véritable point d'entrée visuel de l'application.
+ * Le véritable point d'entrée visuel de l'application : document HTML,
+ * en-tête (données structurées, script de thème, styles du moteur visuel),
+ * puis lien d'évitement, barre de navigation, contenu de la page et pied de page.
+ *
+ * @param children - La page demandée (accueil, projets, à propos, contact…).
+ * @param params   - Paramètres d'URL, dont la langue (`[locale]`).
  */
 export default async function LocaleLayout({
   children,
@@ -238,6 +254,8 @@ export default async function LocaleLayout({
             __html: `
               (function() {
                 try {
+                  // t : choix enregistré ('light' | 'dark' | 'system'), 'system' par défaut.
+                  // d : vrai si le thème sombre doit s'appliquer.
                   var t = localStorage.getItem('theme') || 'system';
                   var d = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
                   if (d) {
@@ -248,7 +266,7 @@ export default async function LocaleLayout({
                     document.documentElement.setAttribute('data-theme', 'light');
                   }
                   document.documentElement.style.colorScheme = d ? 'dark' : 'light';
-                } catch(e) {}
+                } catch(e) {} // localStorage bloqué (navigation privée stricte) : thème clair par défaut.
               })();
             `,
           }}
@@ -277,11 +295,13 @@ export default async function LocaleLayout({
         {/* `locale` transmis explicitement : sans lui, next-intl le déduit du
             contexte de requête, ce qui échoue dans un rendu purement statique. */}
         <NextIntlClientProvider locale={locale} messages={messages}>
+          {/* Synchronise le magasin de thème (Zustand) avec ce qu'a appliqué le script. */}
           <ThemeInitializer />
           <Navbar />
           {/* `relative` seulement quand des lumières existent : leur calque se
               positionne par rapport à <main>. Lumières éteintes, la balise est
               rendue exactement comme avant. */}
+          {/* `id="main"` : cible du lien d'évitement ci-dessus. */}
           <main id="main" className={lightSettings ? 'relative' : undefined}>
             <LightField settings={lightSettings} />
             {children}

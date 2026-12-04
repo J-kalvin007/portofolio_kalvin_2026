@@ -65,9 +65,19 @@ const limiter = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 3 });
    restant fidèle à l'agenda.
    ═══════════════════════════════════════════════════════════════════════════ */
 const BUSY_CACHE_MS = 60_000;
+/**
+ * Dernière lecture de l'agenda et son heure. Variable de module : elle vit
+ * tant que l'instance du serveur reste en mémoire, et n'est pas partagée
+ * entre plusieurs instances (sans gravité : ce n'est qu'un cache d'affichage).
+ */
 let busyCache: { at: number; busy: BusyInterval[] | null } | null = null;
 
+/**
+ * Plages occupées entre `from` et `to` (horodatages en ms), avec le cache ci-dessus.
+ * @returns La liste des plages, ou `null` si l'agenda n'est pas disponible.
+ */
 async function busyIntervals(from: number, to: number): Promise<BusyInterval[] | null> {
+  // Lecture de moins de 60 s : resservie telle quelle, sans appel à Google.
   if (busyCache && Date.now() - busyCache.at < BUSY_CACHE_MS) return busyCache.busy;
 
   const busy = await fetchBusy(from, to);
@@ -99,6 +109,7 @@ const API_MESSAGES = {
   },
 } as const;
 
+/** Langues des réponses : 'fr' | 'en'. */
 type ApiLocale = keyof typeof API_MESSAGES;
 
 /** Libellés des canaux, pour l'e-mail et l'événement d'agenda. */
@@ -109,6 +120,10 @@ const CHANNEL_LABELS: Record<MeetingChannel, { fr: string; en: string }> = {
   onsite: { fr: `Sur place · ${CONTACT.city}`, en: `On site · ${CONTACT.city}` },
 };
 
+/**
+ * Langue de la réponse. Priorité : la langue envoyée par la page (`bodyLocale`),
+ * sinon la première langue du navigateur (en-tête `Accept-Language`), sinon le français.
+ */
 function resolveLocale(request: NextRequest, bodyLocale?: string): ApiLocale {
   if (bodyLocale && bodyLocale in API_MESSAGES) return bodyLocale as ApiLocale;
 
@@ -116,6 +131,7 @@ function resolveLocale(request: NextRequest, bodyLocale?: string): ApiLocale {
   return acceptLanguage.toLowerCase().startsWith('en') ? 'en' : 'fr';
 }
 
+/** Réponse JSON jamais mise en cache (les créneaux changent en permanence). */
 const json = (body: unknown, status: number, headers: Record<string, string> = {}) =>
   NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 
@@ -123,7 +139,9 @@ const json = (body: unknown, status: number, headers: Record<string, string> = {
    ▌ GET — les créneaux libres
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/** GET /api/rendezvous — jours et créneaux libres de la fenêtre de réservation. */
 export async function GET() {
+  // Fenêtre réservable : de maintenant + préavis jusqu'à l'horizon maximal.
   const { from, to } = bookingWindow();
   const busy = await busyIntervals(from, to);
 
@@ -134,6 +152,8 @@ export async function GET() {
       noticeHours: BOOKING_RULES.noticeHours,
       /** `true` si les créneaux tiennent compte de l'agenda réel. */
       synced: busy !== null,
+      // Agenda indisponible (`null`) : on calcule avec une liste vide, donc
+      // avec les seules règles (jours et heures ouvrés, préavis).
       days: freeSlots(busy ?? [], Date.now()),
     },
     200,
@@ -144,12 +164,20 @@ export async function GET() {
    ▌ POST — réserver un créneau
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/**
+ * Schéma Zod de la demande : tout champ manquant, mal formé ou trop long fait
+ * échouer `parse` (→ réponse 400). Les bornes viennent de `lib/booking/contract`,
+ * partagées avec le formulaire du navigateur.
+ */
 const bookingSchema = z.object({
+  // Jour au format AAAA-MM-JJ.
   day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  // Heure HH:MM sur 24 h (00:00 à 23:59).
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   name: z.string().min(BOOKING_LIMITS.nameMin).max(BOOKING_LIMITS.nameMax),
   email: z.string().regex(EMAIL_PATTERN),
   phone: z.string().max(BOOKING_LIMITS.phoneMax).optional(),
+  // Canal parmi la liste fermée : visio, téléphone, WhatsApp, sur place.
   channel: z.enum(MEETING_CHANNELS),
   subject: z.string().min(BOOKING_LIMITS.subjectMin).max(BOOKING_LIMITS.subjectMax),
   message: z.string().max(BOOKING_LIMITS.messageMax).optional(),
@@ -159,10 +187,20 @@ const bookingSchema = z.object({
   [HONEYPOT_FIELD]: z.string().max(500).optional(),
 });
 
-/** Retire tout retour à la ligne d'une valeur destinée à un en-tête SMTP. */
+/**
+ * Retire tout retour à la ligne d'une valeur destinée à un en-tête SMTP.
+ * Un « \r\n » dans un objet ou un nom permettrait sinon d'ajouter des
+ * en-têtes arbitraires (Bcc…) : c'est l'injection d'en-têtes.
+ */
 const stripHeaderInjection = (value: string) => value.replace(/[\r\n]/g, ' ').trim();
 
+/**
+ * POST /api/rendezvous — enregistre une demande de rendez-vous.
+ * Étapes numérotées de 0 à 7 ci-dessous ; toute erreur est convertie en
+ * réponse JSON dans le `catch` final.
+ */
 export async function POST(request: NextRequest) {
+  // Langue provisoire (d'après le navigateur), affinée une fois le corps lu.
   let locale: ApiLocale = resolveLocale(request);
 
   try {
@@ -175,10 +213,12 @@ export async function POST(request: NextRequest) {
     }
 
     /* ── 1. Corps borné, puis JSON valide ────────────────────────────────── */
+    // Premier contrôle, gratuit : la taille annoncée par le client.
     if (Number(request.headers.get('content-length') ?? 0) > BOOKING_MAX_BODY_BYTES) {
       return json({ success: false, message: API_MESSAGES[locale].tooLarge }, 413);
     }
 
+    // Second contrôle, sur la taille réelle : l'en-tête peut mentir ou manquer.
     const rawBody = await request.text();
     if (Buffer.byteLength(rawBody) > BOOKING_MAX_BODY_BYTES) {
       return json({ success: false, message: API_MESSAGES[locale].tooLarge }, 413);
@@ -191,10 +231,13 @@ export async function POST(request: NextRequest) {
       return json({ success: false, message: API_MESSAGES[locale].invalid }, 400);
     }
 
+    // La langue est lue AVANT la validation : même une demande invalide
+    // reçoit son message d'erreur dans la langue de la page.
     if (body && typeof body === 'object' && 'locale' in body && typeof body.locale === 'string') {
       locale = resolveLocale(request, body.locale);
     }
 
+    // Lève une `ZodError` (→ 400) si un champ est invalide.
     const data = bookingSchema.parse(body);
 
     /* ── 2. Pot de miel : succès silencieux ──────────────────────────────── */
@@ -214,18 +257,26 @@ export async function POST(request: NextRequest) {
     }
 
     /* ── 4. Mise en forme du rendez-vous ─────────────────────────────────── */
+    // Début (instant exact, fuseau du calendrier pris en compte) et fin du créneau.
     const start = new Date(slotInstant(data.day, data.time));
     const end = new Date(start.getTime() + SLOT_MS);
     const channelLabel = CHANNEL_LABELS[data.channel][locale];
 
+    /** Formate la date de début dans la langue du visiteur et le fuseau du calendrier. */
     const format = (options: Intl.DateTimeFormatOptions) =>
       new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'fr-FR', { timeZone: BOOKING_RULES.timeZone, ...options }).format(start);
+    // Ex. « lundi 7 décembre 2026 ».
     const longDate = format({ dateStyle: 'full' });
+    // Ex. « 10:00–10:30 » (heure de fin calculée, format 24 h).
     const clock = `${data.time}–${new Intl.DateTimeFormat('fr-FR', { timeZone: BOOKING_RULES.timeZone, hour: '2-digit', minute: '2-digit' }).format(end)}`;
 
+    // Versions sûres pour les en-têtes d'e-mail : sans saut de ligne, sans
+    // guillemet double (qui fermerait le nom affiché), longueur bornée.
     const safeName = stripHeaderInjection(data.name).replace(/"/g, "'").slice(0, 200);
     const safeSubject = stripHeaderInjection(data.subject).slice(0, 300);
 
+    // Récapitulatif en texte brut, réutilisé dans l'agenda, le .ics et l'e-mail.
+    // Les lignes `null` (champs facultatifs absents) sont retirées par `filter`.
     const details = [
       `${longDate} · ${clock} (${BOOKING_RULES.timeZone}, UTC+0)`,
       `${channelLabel}`,
@@ -240,6 +291,7 @@ export async function POST(request: NextRequest) {
       .join('\n');
 
     /* ── 5. Agenda : l'événement occupe le créneau pour les suivants ─────── */
+    // Lien vers l'événement créé, ou `null` si l'agenda n'est pas branché.
     const eventLink = await createEvent({
       summary: `Rendez-vous · ${safeName}`,
       description: `${details}\n\nDemandé depuis ${SITE_URL}`,
@@ -250,6 +302,8 @@ export async function POST(request: NextRequest) {
 
     /* ── 6. Invitation .ics, pour Kalvin et pour le visiteur ─────────────── */
     const invite = buildInvite({
+      // Identifiant unique et stable de l'événement : jour + heure + 12
+      // caractères tirés de l'e-mail (en hexadécimal, sans l'exposer en clair).
       uid: `${data.day}-${data.time.replace(':', '')}-${Buffer.from(data.email).toString('hex').slice(0, 12)}@kalvin-takoudjou`,
       start,
       end,
@@ -263,6 +317,7 @@ export async function POST(request: NextRequest) {
     /* ── 7. E-mail : la pièce maîtresse, toujours envoyée ────────────────── */
     await sendMail({
       senderName: safeName,
+      // « Répondre » dans la messagerie de Kalvin écrit directement au visiteur.
       replyTo: { name: safeName, email: data.email },
       subject: `Rendez-vous demandé · ${longDate} à ${data.time} · ${safeSubject}`,
       text: [
@@ -275,6 +330,8 @@ export async function POST(request: NextRequest) {
         '',
         'Répondre directement à cet e-mail pour joindre le demandeur.',
       ].join('\n'),
+      // Version HTML : chaque saisie du visiteur est échappée (`<` → `&lt;`…)
+      // pour qu'aucune balise ne puisse être injectée dans l'e-mail.
       html: buildBookingEmail({
         name: escapeHtml(data.name),
         email: escapeHtml(data.email),
@@ -292,17 +349,22 @@ export async function POST(request: NextRequest) {
     // Le cache des plages occupées est périmé : le créneau vient d'être pris.
     busyCache = null;
 
+    // Le texte .ics est renvoyé : la page le propose au téléchargement.
     return json({ success: true, message: API_MESSAGES[locale].success, invite }, 200);
   } catch (error) {
+    // Données invalides (schéma Zod) → 400.
     if (error instanceof z.ZodError) {
       return json({ success: false, message: API_MESSAGES[locale].invalid }, 400);
     }
 
+    // Aucun transport d'e-mail configuré → 503 (service indisponible).
     if (error instanceof MailerNotConfiguredError) {
       console.error('[rendezvous] configuration manquante :', error.message);
       return json({ success: false, message: API_MESSAGES[locale].misconfigured }, 503);
     }
 
+    // Toute autre erreur → 500. Seul le message est journalisé, pas les
+    // données personnelles du visiteur.
     console.error('[rendezvous] échec :', error instanceof Error ? error.message : error);
     return json({ success: false, message: API_MESSAGES[locale].failure }, 500);
   }
@@ -317,6 +379,11 @@ export async function POST(request: NextRequest) {
    d'aperçu affichée dans la boîte de réception.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/**
+ * Construit le HTML de l'e-mail reçu par Kalvin.
+ * @param fields - Valeurs DÉJÀ échappées par l'appelant (sauf `eventLink`,
+ *                 qui vient de Google et non du visiteur).
+ */
 function buildBookingEmail(fields: {
   name: string;
   email: string;
@@ -328,11 +395,13 @@ function buildBookingEmail(fields: {
   clock: string;
   eventLink: string | null;
 }): string {
+  // Couleurs écrites en dur : un e-mail ne peut pas lire les variables CSS du site.
   const INK = '#11161d';
   const MUTED = '#5a636e';
   const LINE = '#c9ced4';
   const BRAND = '#1f3bcc';
 
+  /** Une ligne du tableau : intitulé en petites capitales à gauche, valeur à droite. */
   const row = (label: string, value: string) => `
     <tr>
       <td style="padding:10px 0;border-bottom:1px dashed ${LINE};font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:${MUTED};font-weight:700;white-space:nowrap;vertical-align:top;">${label}</td>

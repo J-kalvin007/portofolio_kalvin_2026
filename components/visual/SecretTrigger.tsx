@@ -34,17 +34,26 @@ const REQUIRED_CLICKS = 10;
  */
 const MAX_INTERVAL_MS = 900;
 
+/**
+ * Enveloppe qui compte les clics rapides sur son contenu.
+ * @param children - Élément à rendre « secret » (le logotype du pied de page).
+ */
 export default function SecretTrigger({ children }: { children: ReactNode }) {
+  // Nombre de clics de la série en cours.
   const clicks = useRef(0);
+  // Horodatage du clic précédent (ms depuis le chargement de la page).
   const lastClickAt = useRef(0);
 
+  /** À chaque clic : prolonge la série ou la recommence, puis ouvre si 10. */
   const handleClick = (event: MouseEvent) => {
     /* L'heure du clic lui-même (`timeStamp`), et non celle où ce code
        s'exécute : sur une page occupée, les clics attendent leur tour, et dix
        clics rapides seraient comptés comme espacés. */
     const now = event.timeStamp;
+    // Clic assez proche du précédent → la série continue ; sinon elle repart à 1.
     clicks.current = now - lastClickAt.current <= MAX_INTERVAL_MS ? clicks.current + 1 : 1;
     lastClickAt.current = now;
+    // Pas encore 10 clics : on attend la suite.
     if (clicks.current < REQUIRED_CLICKS) return;
 
     // La série repart de zéro : il faudrait dix nouveaux clics pour rouvrir.

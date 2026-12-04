@@ -28,6 +28,7 @@ import { MailerNotConfiguredError, sendMail } from '@/lib/mailer';
  * plutôt qu'en production, à la première soumission de formulaire.
  */
 export const runtime = 'nodejs';
+/** Jamais de mise en cache : chaque envoi est traité à neuf. */
 export const dynamic = 'force-dynamic';
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -77,8 +78,13 @@ const API_MESSAGES = {
   },
 } as const;
 
+/** Langues des réponses : 'fr' | 'en'. */
 type ApiLocale = keyof typeof API_MESSAGES;
 
+/**
+ * Langue de la réponse : `bodyLocale` s'il est connu, sinon l'en-tête
+ * `Accept-Language` (anglais s'il commence par « en »), sinon le français.
+ */
 function resolveLocale(request: NextRequest, bodyLocale?: string): ApiLocale {
   if (bodyLocale && bodyLocale in API_MESSAGES) return bodyLocale as ApiLocale;
 
@@ -123,6 +129,11 @@ const contactSchema = z.object({
   [HONEYPOT_FIELD]: z.string().max(500).optional(),
 });
 
+/**
+ * POST /api/sendEmail — reçoit le formulaire de contact et l'envoie par e-mail.
+ * Ordre : quota → taille → JSON → langue → validation → pot de miel →
+ * nettoyage → envoi. Réponse : `{ success, message }`.
+ */
 export async function POST(request: NextRequest) {
   // La locale est résolue avant tout traitement : même une erreur précoce doit
   // pouvoir répondre dans la bonne langue.
@@ -144,6 +155,7 @@ export async function POST(request: NextRequest) {
        taille, puis levait une exception sur un JSON invalide — traitée comme une
        panne serveur (500). Un corps démesuré est maintenant refusé (413), un
        JSON illisible est une erreur du client (400). */
+    // Taille annoncée par le client (contrôle immédiat, sans rien lire)…
     const declaredLength = Number(request.headers.get('content-length') ?? 0);
     if (declaredLength > CONTACT_MAX_BODY_BYTES) {
       return NextResponse.json(
@@ -152,6 +164,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // …puis taille réelle en octets (l'en-tête peut mentir ou être absent).
     const rawBody = await request.text();
     if (Buffer.byteLength(rawBody) > CONTACT_MAX_BODY_BYTES) {
       return NextResponse.json(
@@ -208,6 +221,8 @@ export async function POST(request: NextRequest) {
        désormais lue côté serveur, elle n'est plus négociable. */
     const logoUrl = `${SITE_URL}/logo/kal_04_nobg.jpeg`;
 
+    // Date et heure de réception, à l'heure de Lomé (UTC+0), ex. « lundi
+    // 7 décembre 2026 à 14:05 ».
     const receivedAt = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'fr-FR', {
       dateStyle: 'full',
       timeStyle: 'short',
@@ -226,6 +241,8 @@ export async function POST(request: NextRequest) {
       senderName: safeName,
       replyTo: { name: safeName, email: validatedData.email },
       subject: `Nouveau Message Portfolio : ${safeSubject}`,
+      // Version texte brut : lue par les messageries qui n'affichent pas le
+      // HTML, et améliore la note anti-spam (un e-mail HTML seul est suspect).
       text: [
         `Nouveau message depuis le portfolio`,
         `───────────────────────────────────`,
@@ -299,11 +316,19 @@ export async function POST(request: NextRequest) {
 
 /** Or Impérial — la teinte du mode clair, seule pertinente sur un fond d'e-mail blanc. */
 const EMAIL_GOLD = '#C8900A';
+/** Encre du texte principal (presque noir). */
 const EMAIL_INK = '#111827';
+/** Gris des étiquettes et du texte secondaire. */
 const EMAIL_MUTED = '#9ca3af';
+/** Fond gris très clair des encadrés et du pied de page. */
 const EMAIL_SURFACE = '#f9fafb';
+/** Fond extérieur, autour de la carte. */
 const EMAIL_CANVAS = '#f4f6f9';
 
+/**
+ * Construit le HTML complet de l'e-mail de contact.
+ * Toutes les valeurs reçues sont DÉJÀ échappées par l'appelant (préfixe `html`).
+ */
 function buildEmailHtml({
   htmlName,
   htmlEmail,
@@ -331,6 +356,8 @@ function buildEmailHtml({
   <meta name="color-scheme" content="light" />
   <meta name="supported-color-schemes" content="light" />
   <title>Nouveau message depuis le portfolio</title>
+  <!-- Commentaire conditionnel lu par Outlook (mso) seulement : impose une
+       police système, Outlook remplaçant sinon les polices web par Times. -->
   <!--[if mso]>
   <style type="text/css">
     body, table, td, a { font-family: Arial, Helvetica, sans-serif !important; }
@@ -342,6 +369,8 @@ function buildEmailHtml({
   <!-- Pré-en-tête : contrôle la ligne d'aperçu affichée dans la liste des messages. -->
   <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${EMAIL_CANVAS};opacity:0;">
     ${htmlName} — ${htmlSubject}
+    <!-- Caractères invisibles de remplissage : empêchent la messagerie de
+         compléter l'aperçu avec le début du corps de l'e-mail. -->
     &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
   </div>
 
@@ -423,6 +452,8 @@ function buildEmailHtml({
                   <td align="center" style="padding:48px 0 0 0;">
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                       <tr>
+                        <!-- Bouton « à l'épreuve d'Outlook » : la couleur est
+                             portée par la cellule (bgcolor), pas seulement par le lien. -->
                         <td align="center" bgcolor="${EMAIL_INK}" style="border-radius:40px;">
                           <a href="mailto:${htmlEmail}?subject=${encodeURIComponent('Re: ')}" style="display:inline-block;padding:16px 40px;color:#ffffff;text-decoration:none;border-radius:40px;font-weight:600;font-size:15px;letter-spacing:0.5px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
                             Répondre à ${htmlName}

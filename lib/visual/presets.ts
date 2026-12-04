@@ -15,23 +15,39 @@
 import { sanitizeVisualConfig, type VisualConfig } from './config';
 
 /** Version partielle de la configuration : chaque section peut être incomplète. */
+// Type « mappé » : pour chaque clé de VisualConfig, la clé devient facultative
+// (`?`) ; si sa valeur est un objet (une section comme `cursor`), ses propres
+// champs deviennent aussi facultatifs (`Partial`). Sinon (`enabled`), le type
+// reste celui d'origine.
 type VisualConfigPatch = {
   [Key in keyof VisualConfig]?: VisualConfig[Key] extends object ? Partial<VisualConfig[Key]> : VisualConfig[Key];
 };
 
+/** Préréglage tel qu'on l'écrit : seulement les écarts par rapport au défaut. */
 interface PresetSource {
+  /** Identifiant technique (clé React, sans accent). */
   id: string;
+  /** Nom affiché sur la carte du préréglage. */
   label: string;
   /** Une phrase : l'intention du préréglage. */
   description: string;
+  /** Réglages qui diffèrent de `DEFAULT_VISUAL_CONFIG`. */
   values: VisualConfigPatch;
 }
 
+/**
+ * Les préréglages, dans l'ordre d'affichage. Valeurs usuelles :
+ * `intensity`, `halo`, `smoothing`, `trail`, `level` vont de 0 à 1 ;
+ * `radius`, `spread`, `size`, `spacing` sont en pixels ; `duration` est en ms
+ * pour les boutons et en secondes pour l'ambiance (voir les descripteurs de
+ * `config.ts`, qui fixent bornes et unités).
+ */
 const PRESET_SOURCES: PresetSource[] = [
   {
     id: 'origine',
     label: 'Origine',
     description: 'Le site tel qu’il était : fond de points, lumières éteintes.',
+    // Objet vide : exactement la configuration par défaut.
     values: {},
   },
   {
@@ -97,17 +113,23 @@ const PRESET_SOURCES: PresetSource[] = [
   },
 ];
 
+/** Préréglage prêt à l'emploi : la configuration est complète et validée. */
 export interface VisualPreset {
   id: string;
   label: string;
   description: string;
+  /** Configuration complète (défauts + écarts), passée par la validation. */
   config: VisualConfig;
 }
 
-/** Préréglages validés, dans l'ordre d'affichage de la régie. */
+/**
+ * Préréglages validés, dans l'ordre d'affichage de la régie.
+ * Calculés une seule fois, au chargement du module.
+ */
 export const VISUAL_PRESETS: VisualPreset[] = PRESET_SOURCES.map(({ id, label, description, values }) => ({
   id,
   label,
   description,
+  // Complète chaque champ absent par sa valeur par défaut et borne le reste.
   config: sanitizeVisualConfig(values),
 }));

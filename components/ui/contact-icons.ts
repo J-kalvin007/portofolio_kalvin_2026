@@ -49,6 +49,7 @@
  * lignes sont en gras — l'œil lit une hiérarchie qui n'existe pas.
  */
 
+/** Description d'un pictogramme : son tracé et, au besoin, sa remise à l'échelle. */
 export interface ContactIconShape {
   /**
    * Tracé unique, sur une grille de 24 × 24. Les sous-tracés d'un glyphe évidé
@@ -147,6 +148,9 @@ export const CONTACT_ICONS = {
     d: 'M12 1.5A10.5 10.5 0 1 0 12 22.5A10.5 10.5 0 1 0 12 1.5Z M12 3.1A8.9 8.9 0 1 1 12 20.9A8.9 8.9 0 1 1 12 3.1Z M12 7.1A4.9 4.9 0 1 0 12 16.9A4.9 4.9 0 1 0 12 7.1Z',
     fillRule: 'evenodd',
   },
+// `as const` : garde les clés exactes ('mail', 'phone'…) pour le type
+// `ContactIconName`. `satisfies` : vérifie que chaque entrée respecte
+// `ContactIconShape`, sans élargir le type ni perdre ces clés exactes.
 } as const satisfies Record<string, ContactIconShape>;
 
 /** Noms valides. Une faute de frappe est une erreur de compilation. */

@@ -42,10 +42,15 @@ const subscribeNever = () => () => {};
  * @param serverValue Valeur utilisée tant que le navigateur n'est pas disponible.
  */
 export function useClientSnapshot<T>(readOnClient: () => T, serverValue: T): T {
+  // Arguments de useSyncExternalStore : (abonnement, lecture navigateur,
+  // lecture serveur). Abonnement factice : la valeur est lue, pas surveillée.
   return useSyncExternalStore(subscribeNever, readOnClient, () => serverValue);
 }
 
-/** `false` au rendu serveur et à l'hydratation, `true` ensuite dans le navigateur. */
+/**
+ * `false` au rendu serveur et à l'hydratation, `true` ensuite dans le navigateur.
+ * Utile pour ne rendre qu'au client ce qui dépend de `document` (portails…).
+ */
 export function useIsClient(): boolean {
   return useClientSnapshot(() => true, false);
 }

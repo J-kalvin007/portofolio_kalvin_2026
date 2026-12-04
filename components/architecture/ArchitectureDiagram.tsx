@@ -52,11 +52,15 @@ const ICON_WIDTH_IN_CHARACTERS = 3;
  * arrondit toujours dans le sens qui laisse de la place.
  */
 function stackLineCount(techStack: string[]): number {
+  // Lignes nécessaires (au moins une) et caractères déjà occupés sur la ligne courante.
   let lines = 1;
   let used = 0;
 
+  // Simule le remplissage ligne par ligne, comme un traitement de texte.
   for (const tech of techStack) {
+    // Place d'une technologie = longueur de son nom + son logo.
     const width = tech.length + ICON_WIDTH_IN_CHARACTERS;
+    // Ne tient plus sur la ligne (et la ligne n'est pas vide) → ligne suivante.
     if (used > 0 && used + width > STACK_LINE_MAX) {
       lines += 1;
       used = width;
@@ -68,27 +72,48 @@ function stackLineCount(techStack: string[]): number {
   return lines;
 }
 
+/**
+ * Schéma d'architecture d'un projet, en quatre couches SVG superposées (de
+ * l'arrière vers l'avant) : zones d'exécution → liaisons → composants → cote
+ * de stack. Suivi d'une version texte invisible pour les lecteurs d'écran.
+ *
+ * @param project - Le projet ; son schéma est lu dans `ARCHITECTURES`.
+ */
 export default function ArchitectureDiagram({ project }: { project: Project }) {
   const t = useTranslations('architecture');
   const tCategories = useTranslations('project.categories');
 
+  // Description abstraite du schéma (composants, liaisons, zones).
   const architecture = ARCHITECTURES[project.i18nKey];
+  // Hauteur à réserver pour la cote de stack, en nombre de lignes.
   const stackLines = stackLineCount(project.techStack);
+  // Géométrie calculée : position et taille de chaque élément, dimensions totales.
   const layout = layoutArchitecture(architecture, stackLines);
+  // Identifiant de la pointe de flèche, unique par projet : plusieurs schémas
+  // cohabitent dans la page et un `id` doit être unique dans le document.
   const markerId = `arch-arrow-${project.i18nKey}`;
 
+  /** Nom traduit d'un composant. */
   const nodeLabel = (node: PlacedNode) => t(`nodes.${node.label}`);
+  // Table id → nom traduit, calculée une fois et réutilisée dans le SVG et
+  // dans la version texte.
   const labelOf = new Map(layout.nodes.map((node) => [node.id, nodeLabel(node)]));
 
   return (
+    // Enveloppe client : gère l'apparition et le survol (voir ArchitectureFigure).
     <ArchitectureFigure label={t('summary', { title: project.title })}>
+      {/* Légende : « Architecture · Nom du projet · Catégorie · Année ». */}
       <figcaption className="arch-caption">
         <span>{t('caption')}</span>
         <strong>{project.title}</strong>
         <span>{[tCategories(project.category), project.year].filter(Boolean).join(' · ')}</span>
       </figcaption>
 
+      {/* Conteneur à défilement horizontal : sur un petit écran, le schéma
+          garde une taille lisible et se parcourt au doigt. */}
       <div className="arch-scroll">
+        {/* Le `viewBox` définit le système de coordonnées interne ; le SVG
+            s'adapte ensuite à la largeur disponible sans se déformer. */}
         <svg
           className="arch-svg"
           viewBox={`0 0 ${layout.width} ${layout.height}`}
@@ -96,6 +121,10 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
           focusable="false"
         >
           <defs>
+            {/* Pointe de flèche réutilisable, posée au bout de chaque liaison
+                (`markerEnd`). `refX=9 refY=5` : la pointe touche exactement la
+                fin du trait ; `orient="auto-start-reverse"` : elle suit
+                l'angle du trait. Triangle (0,0)→(10,5)→(0,10). */}
             <marker id={markerId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M0 0 L10 5 L0 10 z" fill="currentColor" />
             </marker>
@@ -104,6 +133,8 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
           {/* ── Zones d'exécution (conteneurs, hébergement) ── */}
           {layout.zones.map((zone) => (
             <g key={zone.name} className="arch-zone">
+              {/* Cadre de la zone (tirets en CSS) et son nom, calé à droite
+                  (`textAnchor="end"` : le texte se termine au point donné). */}
               <rect x={zone.x} y={zone.y} width={zone.width} height={zone.height} rx={BOX_RADIUS} />
               <text x={zone.labelX} y={zone.labelY} textAnchor="end">{zone.name.toUpperCase()}</text>
             </g>
@@ -114,11 +145,18 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
             <g
               key={`${edge.from}-${edge.to}`}
               className="arch-edge"
+              // Extrémités de la liaison : lues par ArchitectureFigure au survol.
               data-from={edge.from}
               data-to={edge.to}
+              // Rang d'apparition : le CSS en déduit le délai de dessin.
               style={{ '--i': edge.order } as React.CSSProperties}
             >
+              {/* Trait principal. `pathLength={1}` déclare sa longueur égale
+                  à 1 quelle que soit sa vraie longueur : le CSS peut alors
+                  l'animer de 0 à 1 (effet « dessiné à la main ») sans
+                  connaître la longueur de chaque liaison. */}
               <path className="arch-line" d={edge.d} pathLength={1} markerEnd={`url(#${markerId})`} />
+              {/* Même tracé, en pointillés qui défilent : le « flux » de données. */}
               <path className="arch-flow" d={edge.d} />
               {edge.label && (
                 <text className="arch-label" x={edge.labelX} y={edge.labelY}>
@@ -130,8 +168,12 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
 
           {/* ── Composants ── */}
           {layout.nodes.map((node) => {
+            // Un « acteur » (utilisateur, client) est dessiné en pastille.
             const isActor = node.kind === 'actor';
+            // Marge intérieure gauche du texte ; plus large dans une pastille
+            // pour ne pas mordre sur l'arrondi.
             const padding = isActor ? 26 : 16;
+            // Deuxième ligne : la technologie, ou « Service externe » à défaut.
             const caption = node.tech ?? (node.kind === 'external' ? t('external') : undefined);
 
             return (
@@ -148,6 +190,7 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
                   y={node.y}
                   width={node.width}
                   height={node.height}
+                  // Rayon = demi-hauteur : bords entièrement arrondis (pastille).
                   rx={isActor ? node.height / 2 : BOX_RADIUS}
                 />
                 {/* Stockage : deux filets en tête de boîte évoquent un registre. */}
@@ -157,6 +200,8 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
                     d={`M ${node.x + node.width - 30} ${node.y + 14} H ${node.x + node.width - 14} M ${node.x + node.width - 30} ${node.y + 20} H ${node.x + node.width - 14}`}
                   />
                 )}
+                {/* Nom du composant : plus haut s'il y a une 2e ligne sous lui,
+                    centré verticalement sinon. */}
                 <text className="arch-title" x={node.x + padding} y={node.y + (caption ? 31 : 41)}>
                   {labelOf.get(node.id)}
                 </text>
@@ -171,6 +216,8 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
 
           {/* ── Cote : la stack déclarée du projet, de bout en bout ── */}
           <g className="arch-dim">
+            {/* Ligne de cote façon dessin technique : un trait horizontal de
+                x1 à x2, et une petite barre verticale de 12 px à chaque bout. */}
             <path
               d={`M ${layout.dimension.x1} ${layout.dimension.y} H ${layout.dimension.x2} M ${layout.dimension.x1} ${layout.dimension.y - 6} V ${layout.dimension.y + 6} M ${layout.dimension.x2} ${layout.dimension.y - 6} V ${layout.dimension.y + 6}`}
             />
@@ -209,6 +256,9 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
       </div>
 
       {/* ── Restitution textuelle pour les lecteurs d'écran ── */}
+      {/* Le SVG étant `aria-hidden`, cette version texte (invisible à l'écran)
+          décrit le même schéma : liste des composants, puis des liaisons
+          sous la forme « A → B — étiquette ». */}
       <div className="sr-only">
         <p>{t('components')}</p>
         <ul>

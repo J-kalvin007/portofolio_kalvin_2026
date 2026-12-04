@@ -68,8 +68,10 @@ const SECTIONS = [
   { id: 'debug', label: 'Diagnostic', lead: 'Ce que le moteur fait réellement, pour comprendre un comportement.' },
 ] as const;
 
+/** Identifiants de section ('overview' | 'pattern' | …), déduits du tableau ci-dessus. */
 type SectionId = (typeof SECTIONS)[number]['id'];
 
+/** Nom et explication affichés pour chaque type de stockage de la configuration. */
 const STORAGE_LABELS: Record<VisualStorageKind, { name: string; detail: string }> = {
   upstash: { name: 'Upstash Redis', detail: 'La publication s’applique à tous les visiteurs, dès leur prochaine visite.' },
   file: { name: 'Fichier local', detail: 'Enregistré dans .data/visual-config.json. Convient au développement et à un serveur doté d’un disque.' },
@@ -79,32 +81,47 @@ const STORAGE_LABELS: Record<VisualStorageKind, { name: string; detail: string }
   },
 };
 
+/** Message affiché sous la barre de titre ; `tone` en fixe la couleur. */
 type Notice = { tone: 'success' | 'error' | 'info'; message: string };
 
 interface RegiePanelProps {
   /** Configuration publiée au moment du chargement de la page. */
   initialConfig: VisualConfig;
+  /** Type de stockage disponible sur le serveur (Upstash, fichier, aucun). */
   storage: VisualStorageKind;
 }
 
+/** Panneau complet : barre de titre, navigation, réglages, aperçu. */
 export default function RegiePanel({ initialConfig, storage }: RegiePanelProps) {
+  // Configuration en ligne sur le site (référence pour « Annuler »).
   const [published, setPublished] = useState(initialConfig);
+  // Configuration en cours d'édition.
   const [draft, setDraft] = useState(initialConfig);
+  // Section affichée dans la colonne centrale.
   const [section, setSection] = useState<SectionId>('overview');
+  // Vrai pendant l'envoi au serveur.
   const [isPublishing, setIsPublishing] = useState(false);
+  // Dernier message (succès, erreur, information), ou `null`.
   const [notice, setNotice] = useState<Notice | null>(null);
+  // Cadence mesurée par l'aperçu, pour la section Diagnostic.
   const [stats, setStats] = useState<LightFieldStats>({ fps: null });
 
+  // « Brouillon modifié » : il diffère de la version publiée. Active les
+  // boutons Annuler et Publier.
   const isDirty = !sameVisualConfig(draft, published);
+  // Description de la section active. `!` : `section` vient toujours de SECTIONS.
   const active = SECTIONS.find((candidate) => candidate.id === section)!;
 
   /* `writeField` repasse la configuration entière par la validation : une
      valeur hors bornes ne peut pas entrer dans le brouillon. */
   const changeField = useCallback((path: VisualFieldPath, value: VisualValue) => {
+    // Forme fonctionnelle : on part toujours du brouillon le plus récent.
     setDraft((current) => writeField(current, path, value));
+    // Toute retouche efface le message précédent (devenu obsolète).
     setNotice(null);
   }, []);
 
+  /** Remplace tout le brouillon (préréglage, import, annulation…) et l'annonce. */
   const replaceDraft = useCallback((config: VisualConfig, message: string) => {
     setDraft(config);
     setNotice({ tone: 'info', message });
@@ -112,11 +129,14 @@ export default function RegiePanel({ initialConfig, storage }: RegiePanelProps) 
 
   /* Fonction stable : `LightField` se réabonnerait à chaque rendu sinon. */
   const handleStats = useCallback((next: LightFieldStats) => {
+    // Même cadence qu'avant : on garde l'ancien objet, React saute le rendu.
     setStats((current) => (current.fps === next.fps ? current : next));
   }, []);
 
   /* ── Publication ──────────────────────────────────────────────────────── */
+  /** Envoie le brouillon au serveur (PUT /api/regie/config). */
   const publish = async () => {
+    // Rien à publier, ou publication déjà en cours.
     if (isPublishing || !isDirty) return;
 
     setIsPublishing(true);
@@ -149,11 +169,14 @@ export default function RegiePanel({ initialConfig, storage }: RegiePanelProps) 
     setIsPublishing(false);
   };
 
+  /** Déconnexion : efface le cookie, puis recharge (écran de mot de passe). */
   const logout = async () => {
+    // Même en cas d'erreur réseau, on recharge : le serveur tranchera.
     await fetch('/api/regie/session', { method: 'DELETE' }).catch(() => undefined);
     window.location.reload();
   };
 
+  /** Chemins des réglages d'une section, ex. 'cursor.' → ['cursor.enabled', 'cursor.radius', …]. */
   const fieldsOf = (prefix: string) => VISUAL_FIELD_PATHS.filter((path) => path.startsWith(prefix));
 
   return (
@@ -168,6 +191,8 @@ export default function RegiePanel({ initialConfig, storage }: RegiePanelProps) 
           </div>
         </div>
 
+        {/* Témoin d'état. `isDirty || undefined` : l'attribut `data-dirty`
+            n'est présent que si le brouillon diffère (React omet `undefined`). */}
         <p className="rg-state" data-dirty={isDirty || undefined} aria-live="polite">
           {isDirty ? 'Brouillon non publié' : 'Site à jour'}
         </p>
@@ -187,6 +212,9 @@ export default function RegiePanel({ initialConfig, storage }: RegiePanelProps) 
         </div>
       </header>
 
+      {/* Emplacement des messages, toujours présent (pour que l'annonce
+          `aria-live` fonctionne). Erreur = `alert` (annoncée aussitôt),
+          sinon `status` (annoncée sans interrompre). */}
       <div aria-live="polite" className="rg-notice-slot">
         {notice && (
           <p role={notice.tone === 'error' ? 'alert' : 'status'} className="rg-notice" data-tone={notice.tone}>
@@ -201,6 +229,7 @@ export default function RegiePanel({ initialConfig, storage }: RegiePanelProps) 
           <ul>
             {SECTIONS.map(({ id, label }) => (
               <li key={id}>
+                {/* `aria-current` signale la section affichée (et sert au style). */}
                 <button type="button" className="rg-nav-item" aria-current={section === id ? 'true' : undefined} onClick={() => setSection(id)}>
                   {label}
                 </button>
@@ -227,8 +256,11 @@ export default function RegiePanel({ initialConfig, storage }: RegiePanelProps) 
             <p className="rg-panel-lead">{active.lead}</p>
           </header>
 
+          {/* Sections générées à partir du schéma (celles qui ont un `prefix`). */}
           {'prefix' in active && (
             <>
+              {/* Le motif s'affiche même lumières éteintes ; les autres
+                  réglages n'ont alors pas d'effet visible : on le signale. */}
               {!draft.enabled && section !== 'pattern' && (
                 <p className="rg-callout">Les lumières sont éteintes : ces réglages s’appliqueront quand vous les allumerez, dans « Vue générale ».</p>
               )}
@@ -245,6 +277,7 @@ export default function RegiePanel({ initialConfig, storage }: RegiePanelProps) 
             </>
           )}
 
+          {/* Sections au contenu propre. */}
           {section === 'overview' && <Overview draft={draft} storage={storage} onChange={changeField} onOpen={setSection} />}
 
           {section === 'presets' && (
@@ -254,6 +287,7 @@ export default function RegiePanel({ initialConfig, storage }: RegiePanelProps) 
                   <button
                     type="button"
                     className="rg-preset"
+                    // « Enfoncé » quand le brouillon correspond exactement au préréglage.
                     aria-pressed={sameVisualConfig(draft, preset.config)}
                     onClick={() => replaceDraft(preset.config, `Préréglage « ${preset.label} » chargé dans le brouillon.`)}
                   >
@@ -286,10 +320,13 @@ export default function RegiePanel({ initialConfig, storage }: RegiePanelProps) 
 interface OverviewProps {
   draft: VisualConfig;
   storage: VisualStorageKind;
+  /** Modifie un réglage (ici, l'interrupteur général `enabled`). */
   onChange: (path: VisualFieldPath, value: VisualValue) => void;
+  /** Ouvre une section (clic sur une carte de résumé). */
   onOpen: (section: SectionId) => void;
 }
 
+/** Vue générale : interrupteur principal, cartes de résumé cliquables, stockage. */
 function Overview({ draft, storage, onChange, onOpen }: OverviewProps) {
   /** Libellé de l'option retenue pour un réglage à choix. */
   const choiceLabel = (path: VisualFieldPath): string => {
@@ -298,6 +335,7 @@ function Overview({ draft, storage, onChange, onOpen }: OverviewProps) {
     return field.kind === 'choice' ? (field.options.find((option) => option.value === value)?.label ?? String(value)) : String(value);
   };
 
+  // Une carte par grande section : son titre et un résumé de son réglage actuel.
   const cards: { section: SectionId; title: string; value: string }[] = [
     { section: 'pattern', title: 'Motif', value: `${MOTIFS[draft.pattern.motif].label} · ${draft.pattern.size} px tous les ${draft.pattern.spacing} px` },
     { section: 'cursor', title: 'Curseur', value: draft.cursor.enabled ? `Halo de ${draft.cursor.radius} px` : 'Sans halo' },
@@ -340,9 +378,13 @@ function Overview({ draft, storage, onChange, onOpen }: OverviewProps) {
    Tout ce qui est affiché est lu ou calculé à l'instant : rien n'est supposé.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/** Tableau de faits mesurés sur le brouillon et sur le navigateur courant. */
 function Diagnostics({ draft, storage, stats }: { draft: VisualConfig; storage: VisualStorageKind; stats: LightFieldStats }) {
+  // Variables CSS que le moteur produirait pour ce brouillon.
   const resolved = useMemo(() => resolveVisual(draft), [draft]);
+  // Dimensions de la tuile répétée du fond.
   const tile = tileSize(draft);
+  // Taille de fenêtre et préférences du système.
   const environment = useEnvironment();
 
   /** Poids des tuiles injectées dans chaque page, en kilo-octets. */
@@ -354,8 +396,10 @@ function Diagnostics({ draft, storage, stats }: { draft: VisualConfig; storage: 
   // Un motif occupe un rectangle d'un pas de large ; en quinconce, les lignes
   // sont plus serrées (réseau triangulaire).
   const rowHeight = draft.pattern.layout === 'staggered' ? Math.round((draft.pattern.spacing * Math.sqrt(3)) / 2) : draft.pattern.spacing;
+  // Surface de l'écran ÷ surface occupée par un motif = nombre approximatif.
   const motifsPerScreen = Math.round((environment.width * environment.height) / (draft.pattern.spacing * rowHeight));
 
+  // Lignes du tableau : [intitulé, valeur].
   const rows: [string, string][] = [
     ['Lumières', draft.enabled ? (resolved.hasLights ? 'Allumées' : 'Allumées, mais aucun effet actif') : 'Éteintes'],
     ['Fond', resolved.overridesPattern ? 'Tuile fabriquée par le moteur' : 'Tuile d’origine du site (aucune règle ajoutée)'],
@@ -382,6 +426,7 @@ function Diagnostics({ draft, storage, stats }: { draft: VisualConfig; storage: 
 
 /** Ce que le navigateur déclare, lu au moment de l'affichage du diagnostic. */
 function useEnvironment() {
+  // Lu une seule fois par affichage de la section (`[]`) : un instantané.
   return useMemo(() => {
     // Le diagnostic n'est rendu qu'après un clic : `window` existe toujours ici.
     if (typeof window === 'undefined') return { width: 1280, height: 800, reducedMotion: false, finePointer: true };
@@ -389,6 +434,7 @@ function useEnvironment() {
       width: window.innerWidth,
       height: window.innerHeight,
       reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      // Pointeur précis capable de survol = souris ou pavé tactile.
       finePointer: window.matchMedia('(hover: hover) and (pointer: fine)').matches,
     };
   }, []);
@@ -400,6 +446,7 @@ function useEnvironment() {
    traductions, absent de la régie.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/** Bascule clair/sombre de la régie (libellés en français écrits en dur). */
 function ThemeButton() {
   const isDark = useThemeStore((state) => state.isDark);
   const setTheme = useThemeStore((state) => state.setTheme);

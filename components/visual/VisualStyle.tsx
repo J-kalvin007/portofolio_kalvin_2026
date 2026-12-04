@@ -23,9 +23,16 @@
 import type { VisualConfig } from '@/lib/visual/config';
 import { visualStyleSheet } from '@/lib/visual/css';
 
+/**
+ * Balise `<style>` portant la feuille générée depuis la configuration visuelle.
+ * @param config - Configuration publiée, déjà assainie, lue par le layout.
+ */
 export default function VisualStyle({ config }: { config: VisualConfig }) {
+  // Traduit la configuration en règles CSS (variables, fond, halos).
   const css = visualStyleSheet(config);
+  // Configuration par défaut : rien à injecter, aucune balise produite.
   if (css === '') return null;
 
+  // `id="vx-style"` : repère stable, utile pour l'inspecter dans le navigateur.
   return <style id="vx-style" dangerouslySetInnerHTML={{ __html: css }} />;
 }

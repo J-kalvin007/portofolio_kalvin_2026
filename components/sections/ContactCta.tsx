@@ -12,7 +12,7 @@ import { CONTACT, CV_PATH } from '@/lib/site';
 import { BUTTON_PRIMARY, CONTAINER, LINK_SECONDARY, OVERLINE } from '@/components/ui/styles';
 
 /**
- * Bloc final « Travaillons ensemble » : texte à gauche, trois actions à droite
+ * Bloc final « Un projet, un poste ou une question ? » : texte à gauche, trois actions à droite
  * (écrire un e-mail, ouvrir le formulaire, télécharger le CV).
  */
 export default function ContactCta() {

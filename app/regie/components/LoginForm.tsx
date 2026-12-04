@@ -21,14 +21,21 @@ interface LoginFormProps {
   isConfigured: boolean;
 }
 
+/** Formulaire de mot de passe de la régie. */
 export default function LoginForm({ isConfigured }: LoginFormProps) {
 
+  // Saisie en cours.
   const [password, setPassword] = useState('');
+  // Vrai pendant l'aller-retour avec le serveur (bouton désactivé, roue).
   const [isSending, setIsSending] = useState(false);
+  // Message d'erreur affiché sous le champ, ou `null`.
   const [error, setError] = useState<string | null>(null);
 
+  /** Envoie le mot de passe au serveur et recharge la page s'il est accepté. */
   const handleSubmit = async (event: FormEvent) => {
+    // Empêche l'envoi classique du formulaire (qui rechargerait la page).
     event.preventDefault();
+    // Garde-fous : pas de double envoi, pas d'envoi vide (touche Entrée).
     if (isSending || password === '') return;
 
     setIsSending(true);
@@ -39,22 +46,31 @@ export default function LoginForm({ isConfigured }: LoginFormProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),
       });
+      // 200 : le cookie de session est posé ; le rechargement laisse le
+      // serveur rendre le panneau.
       if (response.ok) {
         window.location.reload();
         return; // le bouton reste occupé jusqu'au rechargement
       }
+      // Refus (401, 429, 503…) : on affiche le message du serveur. Si le corps
+      // n'est pas du JSON lisible, `.catch` donne un objet vide → message générique.
       const result = (await response.json().catch(() => ({}))) as { message?: string };
       setError(result.message ?? 'Connexion impossible.');
     } catch {
+      // `fetch` lui-même a échoué : réseau coupé, serveur injoignable.
       setError('Problème de connexion. Vérifiez votre réseau et réessayez.');
     }
+    // Échec : le champ est vidé pour une nouvelle saisie, le bouton réactivé.
     setPassword('');
     setIsSending(false);
   };
 
   return (
     <main className="rg-login">
+      {/* `noValidate` : pas de bulles de validation du navigateur ; les
+          erreurs sont affichées par le composant lui-même. */}
       <form className="rg-login-card" onSubmit={handleSubmit} noValidate>
+        {/* Pince décorative en haut de la carte (dessinée en CSS). */}
         <div className="rg-login-clip" aria-hidden="true" />
         <p className={OVERLINE}>Accès réservé a kalvin</p>
         <h1 className="rg-login-title">Rélages avancés du site</h1>
@@ -81,6 +97,7 @@ export default function LoginForm({ isConfigured }: LoginFormProps) {
               aria-describedby={error ? 'regie-password-error' : undefined}
               className="rg-login-input"
             />
+            {/* Zone annoncée par les lecteurs d'écran dès qu'une erreur y apparaît. */}
             <div aria-live="polite">
               {error && (
                 <p id="regie-password-error" role="alert" className="rg-login-error">
