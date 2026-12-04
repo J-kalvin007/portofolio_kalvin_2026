@@ -48,21 +48,40 @@ function DetailLine({ icon, label, children }: { icon: ContactIconName; label: s
   );
 }
 
+/**
+ * Fiche de coordonnées (colonne gauche de la page Contact).
+ *
+ * Ordre des lignes : e-mail → téléphones → réseaux → ville → heure locale →
+ * disponibilité ; puis, sous un filet, le bouton de téléchargement du CV.
+ */
 export default function ContactDetails() {
+  // Langue courante, transmise à l'horloge locale.
   const locale = useLocale();
   const t = useTranslations('contact_page');
   const tProject = useTranslations('project');
 
+  // Mention « (s'ouvre dans un nouvel onglet) », invisible à l'écran mais lue
+  // par les lecteurs d'écran : le visiteur aveugle sait que le lien quitte
+  // la page. Préparée une fois, réutilisée sur chaque lien externe.
   const newTab = <span className="sr-only"> {tProject('newTab')}</span>;
 
   return (
+    // <aside> : contenu complémentaire à la page. Dès `lg`, la fiche reste
+    // collée sous la barre de navigation (`sticky top-24`) pendant que le
+    // visiteur fait défiler le calendrier ; `self-start` est indispensable,
+    // sans lui l'élément serait étiré à toute la hauteur et ne collerait pas.
     <aside aria-labelledby="contact-details-title" className="lg:sticky lg:top-24 lg:self-start">
+      {/* Le « papier » du reçu : fond clair dans les deux thèmes. */}
       <div className="rounded-card bg-paper p-6 text-[0.9375rem] text-paper-ink shadow-e1 sm:p-7">
         <h2 id="contact-details-title" className="text-overline font-semibold uppercase text-paper-muted">
           {t('details.title')}
         </h2>
 
+        {/* Liste de définitions : chaque DetailLine est une paire dt/dd.
+            `rc-lines--wrap`  : une valeur trop longue passe à la ligne ;
+            `rc-lines--airy`  : interlignage plus généreux que sur l'accueil. */}
         <dl className="rc-lines rc-lines--wrap rc-lines--airy mt-5">
+          {/* `mailto:` ouvre le logiciel de messagerie du visiteur. */}
           <DetailLine icon="mail" label={t('labels.email')}>
             <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
           </DetailLine>
@@ -71,14 +90,20 @@ export default function ContactDetails() {
               coordonnée, joignable à deux numéros — pas deux coordonnées. */}
           <DetailLine icon="phone" label={t('labels.phone')}>
             <span className="rc-multi">
+              {/* `href` au format `tel:+228…` (lien d'appel), `display` au
+                  format lisible avec espaces. */}
               {CONTACT.phones.map((phone) => (
                 <a key={phone.href} href={phone.href}>{phone.display}</a>
               ))}
             </span>
           </DetailLine>
 
+          {/* Une ligne par réseau social déclaré dans lib/site.ts. */}
           {SOCIAL_LINKS.map(({ label, href, icon, handle }) => (
             <DetailLine key={label} icon={icon} label={label}>
+              {/* `target="_blank"` ouvre un nouvel onglet ;
+                  `rel="noopener noreferrer"` empêche la page ouverte
+                  d'accéder à la nôtre via `window.opener` et masque l'origine. */}
               <a href={href} target="_blank" rel="noopener noreferrer">
                 {handle} <Arrow direction="up-right" />
                 {newTab}
@@ -90,6 +115,8 @@ export default function ContactDetails() {
             {CONTACT.city}, {CONTACT.country}
           </DetailLine>
 
+          {/* Heure courante à Lomé (îlot client). Le Togo est à UTC+0 toute
+              l'année, sans heure d'été : la mention peut rester fixe. */}
           <DetailLine icon="clock" label={t('details.localTime')}>
             <LocalTime locale={locale} timeZone={CONTACT.timeZone} /> · UTC+0
           </DetailLine>
@@ -99,6 +126,8 @@ export default function ContactDetails() {
           </DetailLine>
         </dl>
 
+        {/* Filet pointillé : `border-0` retire la bordure par défaut du <hr>,
+            `border-t` n'en redessine que le haut. */}
         <hr className="my-6 border-0 border-t border-dashed border-paper-line" />
 
         {/* Bouton secondaire aux couleurs du papier (le reçu reste clair en thème sombre) */}

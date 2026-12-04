@@ -23,17 +23,22 @@
 
 import { CONTACT_ICONS, type ContactIconName, type ContactIconShape } from './contact-icons';
 
+/** Propriétés du pictogramme. */
 interface ContactIconProps {
+  /** Nom du pictogramme dans le catalogue `CONTACT_ICONS`. */
   name: ContactIconName;
+  /** Classes supplémentaires (taille, marge…). */
   className?: string;
 }
 
+/** Pictogramme SVG plein, peint de la couleur du texte. */
 export default function ContactIcon({ name, className = '' }: ContactIconProps) {
   /* Annotation nécessaire : le catalogue est déclaré `as const`, si bien que
      `CONTACT_ICONS[name]` est l'union des neuf formes exactes, dont certaines
      n'ont ni `transform` ni `fillRule`. L'annoter en `ContactIconShape` rétablit
      les deux champs optionnels sans rien perdre du typage des noms. */
   const icon: ContactIconShape = CONTACT_ICONS[name];
+  // Le tracé, préparé une fois puis éventuellement enveloppé dans un <g>.
   const shape = <path d={icon.d} />;
 
   return (
@@ -42,11 +47,15 @@ export default function ContactIcon({ name, className = '' }: ContactIconProps) 
       width="1em"
       height="1em"
       fill="currentColor"
+      // Règle de remplissage : 'evenodd' évide les zones intérieures (le trou
+      // d'une épingle de localisation, par exemple) ; absente = 'nonzero'.
       fillRule={icon.fillRule}
       aria-hidden="true"
       focusable="false"
       className={`ci-glyph ${className}`}
     >
+      {/* Certains tracés d'origine sont dessinés dans une autre grille : une
+          transformation (mise à l'échelle, décalage) les ramène en 24 × 24. */}
       {icon.transform ? <g transform={icon.transform}>{shape}</g> : shape}
     </svg>
   );

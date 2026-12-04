@@ -33,14 +33,22 @@ interface TechIconSpriteProps {
   names?: string[];
 }
 
+/**
+ * SVG invisible contenant un `<symbol>` par technologie.
+ * @param names - Technologies à inclure ; toutes par défaut.
+ */
 export default function TechIconSprite({ names }: TechIconSpriteProps) {
   // Doublons écartés, et noms inconnus ignorés : la réserve suit les usages.
   const used = [...new Set(names ?? Object.keys(TECH_ICONS))].filter((name) => name in TECH_ICONS);
 
   return (
+    // `display: none` : le conteneur n'occupe aucune place. Les symboles
+    // restent pourtant utilisables par `<use>` ailleurs dans la page.
     <svg aria-hidden="true" focusable="false" style={{ display: 'none' }}>
       {used.map((name) => {
         const icon = TECH_ICONS[name];
+        // Un logo peut compter plusieurs tracés ; l'ordre est stable, la
+        // position sert donc de clé.
         const shapes = icon.paths.map((d, index) => <path key={index} d={d} />);
 
         return (

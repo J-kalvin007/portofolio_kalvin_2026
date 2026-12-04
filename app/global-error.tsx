@@ -46,6 +46,7 @@ const GLOBAL_ERROR_MESSAGES = {
   },
 } as const;
 
+/** Langues prises en charge par cette page : « fr » | « en ». */
 type ErrorLocale = keyof typeof GLOBAL_ERROR_MESSAGES;
 
 /** Langue de repli, alignée sur la locale par défaut de l'application. */
@@ -53,10 +54,21 @@ const FALLBACK_LOCALE: ErrorLocale = 'fr';
 
 /** Langue déclarée par le navigateur, si elle fait partie des langues du site. */
 const readBrowserLocale = (): ErrorLocale => {
+  // « fr-FR » → « fr » : seul le code de langue nous intéresse.
   const browserLocale = navigator.language.slice(0, 2);
   return browserLocale in GLOBAL_ERROR_MESSAGES ? (browserLocale as ErrorLocale) : FALLBACK_LOCALE;
 };
 
+/**
+ * Écran d'erreur fatale : remplace **tout** le document quand le layout
+ * lui-même a planté.
+ *
+ * @param error - L'exception d'origine. `digest` est une empreinte générée par
+ *                Next.js en production : le message réel est masqué au
+ *                navigateur, mais cette empreinte permet de retrouver l'erreur
+ *                complète dans les journaux du serveur.
+ * @param reset - Relance le rendu de l'application.
+ */
 export default function GlobalError({
   error,
   reset,
@@ -73,12 +85,17 @@ export default function GlobalError({
   const locale = useClientSnapshot(readBrowserLocale, FALLBACK_LOCALE);
   const isDark = useClientSnapshot(readPrefersDarkTheme, true);
 
+  // Trace l'erreur dans la console du navigateur (point d'accroche pour un
+  // futur service de suivi des erreurs). Relancé seulement si l'erreur change.
   useEffect(() => {
     console.error('Erreur fatale interceptée par global-error.tsx :', error);
   }, [error]);
 
   const { title, message } = GLOBAL_ERROR_MESSAGES[locale];
 
+  // Document complet : le layout étant hors service, rien d'autre ne
+  // fournira `<html>` et `<body>`. Le thème est posé de la même façon que
+  // dans `app/[locale]/layout.tsx` (classe, data-theme, color-scheme).
   return (
     <html lang={locale} className={`${fontVariables}${isDark ? ' dark' : ''}`} data-theme={isDark ? 'dark' : 'light'} style={{ colorScheme: isDark ? 'dark' : 'light' }}>
       <body className={poppins.className}>

@@ -27,9 +27,11 @@ import { techSymbolId } from './techSymbolId';
 interface TechIconProps {
   /** Nom exact de la technologie, tel qu'il figure dans `lib/data/skills.ts`. */
   name: string;
+  /** Classes supplémentaires (taille, marge, alignement). */
   className?: string;
 }
 
+/** Logo d'une technologie, par référence au symbole de la réserve de la page. */
 export default function TechIcon({ name, className = '' }: TechIconProps) {
   // Une technologie sans tracé n'affiche rien — mieux qu'un carré vide.
   if (!(name in TECH_ICONS)) return null;
@@ -44,6 +46,8 @@ export default function TechIcon({ name, className = '' }: TechIconProps) {
       focusable="false"
       className={className}
     >
+      {/* `<use>` affiche une copie du <symbol> dont l'id est donné. Le symbole
+          définit son propre mode de peinture (plein ou trait). */}
       <use href={`#${techSymbolId(name)}`} />
     </svg>
   );

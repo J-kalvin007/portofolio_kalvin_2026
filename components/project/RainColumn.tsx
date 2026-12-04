@@ -65,28 +65,40 @@ export interface RainColumnProps {
    * perceptible mais jamais pressé.
    */
   secondsPerItem: number;
+  /** Classes CSS supplémentaires ajoutées au conteneur. */
   className?: string;
 }
 
+/** Colonne à défilement infini, purement décorative (voir l'en-tête du fichier). */
 export default function RainColumn({ items, direction, secondsPerItem, className = '' }: RainColumnProps) {
   // Une liste vide n'a pas de piste : mieux vaut aucune colonne qu'une colonne vide.
   if (items.length === 0) return null;
 
   /* Une moitié = la liste répétée autant de fois qu'il le faut pour remplir la
      colonne. Les deux moitiés sont ensuite empilées à l'identique. */
+  // Exemple : 3 éléments → ceil(14 / 3) = 5 copies par moitié → 15 éléments
+  // par moitié, 30 dans la piste. Au moins 2 copies, même pour une longue liste.
   const copiesPerHalf = Math.max(2, Math.ceil(ITEMS_PER_HALF / items.length));
   const halfLength = copiesPerHalf * items.length;
 
+  // Piste complète = deux moitiés identiques. Le modulo fait boucler sur la
+  // liste d'origine : position 0,1,2,3… → élément 0,1,2,0…
+  // La clé est la position (et non le contenu), car le même élément apparaît
+  // plusieurs fois : une clé fondée sur le contenu serait dupliquée.
   const track = Array.from({ length: 2 * halfLength }, (_, position) => ({
     key: position,
     node: items[position % items.length],
   }));
 
   return (
+    // `.trim()` retire l'espace final quand `className` est vide.
     <div className={`pj-rain ${className}`.trim()} aria-hidden="true">
       <ul
         className="pj-rain-track"
+        // Lu par scene.css pour choisir le sens de l'animation.
         data-direction={direction}
+        // Durée d'un cycle = temps d'une moitié de piste : la vitesse apparente
+        // ne dépend donc que de `secondsPerItem`, pas de la longueur de la liste.
         style={{ '--pj-rain-duration': `${(halfLength * secondsPerItem).toFixed(1)}s` } as React.CSSProperties}
       >
         {track.map(({ key, node }) => (

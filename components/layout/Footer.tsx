@@ -47,8 +47,13 @@ import Logotype from './Logotype';
 import '@/components/ui/contact-icons.css';
 import './footer.css';
 
+/** Titre de colonne : petites capitales espacées, soulignées d'un filet. */
 const COLUMN_HEADING = 'border-b border-ink pb-3 text-caption font-bold uppercase tracking-[0.1em] text-ink';
 
+/**
+ * Lien du pied de page. Le soulignement existe toujours mais est transparent ;
+ * au survol, il prend la couleur du texte : il « apparaît » sans décaler la ligne.
+ */
 const FOOTER_LINK =
   'rounded-control text-ink-soft underline decoration-transparent underline-offset-4 transition-colors duration-(--motion-fast) ' +
   'hover:text-ink hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -67,16 +72,27 @@ const COPYRIGHT_YEAR = new Date().getFullYear();
  * coordonnées distinctes.
  */
 interface FooterDatum {
+  /** Nom du pictogramme (voir components/ui/contact-icons.ts). */
   icon: ContactIconName;
+  /** Libellé traduit (« E-mail », « Téléphone »…). */
   label: string;
+  /** Valeurs ; `href` présent → rendue en lien, absent → texte simple. */
   values: readonly { value: string; href?: string }[];
 }
 
+/**
+ * Pied de page commun à toutes les pages publiques, en quatre colonnes sur
+ * grand écran : identité · navigation · coordonnées · profils publics ;
+ * puis une ligne de mentions (copyright, lieu de fabrication).
+ */
 export default function Footer() {
   const t = useTranslations('footer');
+  // Libellés de navigation, partagés avec la barre du haut.
   const tNav = useTranslations('nav');
+  // Libellés des coordonnées, partagés avec la page Contact.
   const tLabels = useTranslations('contact_page.labels');
 
+  // Liens internes du plan du site.
   const navigation = [
     { href: '/' as const, label: tNav('home') },
     { href: '/projets' as const, label: tNav('projects') },
@@ -84,6 +100,7 @@ export default function Footer() {
     { href: '/contact' as const, label: tNav('contact') },
   ];
 
+  // Coordonnées affichées, construites depuis la source unique `CONTACT`.
   const contact: FooterDatum[] = [
     { icon: 'mail', label: tLabels('email'), values: [{ value: CONTACT.email, href: `mailto:${CONTACT.email}` }] },
     { icon: 'phone', label: tLabels('phone'), values: CONTACT.phones.map(({ display, href }) => ({ value: display, href })) },
@@ -92,6 +109,7 @@ export default function Footer() {
 
   return (
     <footer className="site-footer relative mt-2 bg-surface text-ink">
+      {/* Bord perforé décoratif en haut du pied de page (voir footer.css). */}
       <div className="ft-edge" aria-hidden="true" />
 
       <div className="mx-auto w-full max-w-content px-4 pb-10 pt-16 sm:px-6 lg:px-8">
@@ -145,6 +163,8 @@ export default function Footer() {
                       par défaut : la zone cliquable épouse le texte au lieu de
                       couvrir toute la largeur de la colonne. */}
                   <dd className="mt-0.5 grid justify-items-center gap-0.5 text-[0.9375rem] sm:justify-items-start">
+                    {/* `wrap-anywhere` : une longue adresse e-mail peut se
+                        couper n'importe où plutôt que de déborder. */}
                     {values.map(({ value, href }) =>
                       href ? (
                         <a key={value} href={href} className={`${FOOTER_LINK} wrap-anywhere`}>{value}</a>
@@ -164,6 +184,7 @@ export default function Footer() {
             <ul className="mt-4 grid gap-2.5 text-[0.9375rem]">
               {SOCIAL_LINKS.map(({ label, href, icon }) => (
                 <li key={label}>
+                  {/* Lien externe : nouvel onglet, sans accès retour à notre page. */}
                   <a href={href} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
                     <ContactIcon name={icon} className="ft-glyph mr-2" />
                     {label} <Arrow direction="up-right" />

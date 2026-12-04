@@ -20,19 +20,24 @@ import { IS_PREVIEW_DEPLOYMENT } from '@/lib/seo';
  * vu, alors que `robots.txt` est consulté avant toute exploration.
  */
 export default function robots(): MetadataRoute.Robots {
+  // Préversion : « User-agent: * / Disallow: / » — aucun robot n'entre.
   if (IS_PREVIEW_DEPLOYMENT) {
     return { rules: { userAgent: '*', disallow: '/' } };
   }
 
+  // Production : tout est ouvert, sauf les routes d'API.
   return {
     rules: {
+      // `*` : la règle vaut pour tous les robots (Googlebot, Bingbot…).
       userAgent: '*',
       allow: '/',
       // Les routes d'API ne renvoient aucun contenu indexable : les exclure
       // évite d'user le budget d'exploration sur des réponses 405.
       disallow: ['/api/'],
     },
+    // Adresse absolue du plan du site (généré par app/sitemap.ts).
     sitemap: `${SITE_URL}/sitemap.xml`,
+    // Domaine principal à retenir pour l'indexation.
     host: SITE_URL,
   };
 }

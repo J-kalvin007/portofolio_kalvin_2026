@@ -27,16 +27,25 @@ import './logotype.css';
 interface LogotypeProps {
   /** `bar` : barre de navigation. `footer` : pied de page, plus grand. */
   size?: 'bar' | 'footer';
+  /** Classes supplémentaires ajoutées à la racine. */
   className?: string;
 }
 
+/**
+ * Logotype « Kalvin / Takoudjou » avec bord perforé.
+ * Rendu en <span> (élément en ligne) : il peut se placer dans un lien ou un
+ * bouton sans produire de HTML invalide.
+ */
 export default function Logotype({ size = 'bar', className = '' }: LogotypeProps) {
   return (
+    // `lg--footer` agrandit l'ensemble (voir logotype.css).
     <span className={`lg ${size === 'footer' ? 'lg--footer' : ''} ${className}`}>
       {/* Bord perforé du ticket : purement décoratif. */}
       <span className="lg-perf" aria-hidden="true" />
       <span className="lg-name">
+        {/* Prénom : petites capitales espacées, en haut. */}
         <span className="lg-first">Kalvin</span>
+        {/* Nom : gras et serré, en dessous — c'est lui qu'on retient. */}
         <span className="lg-last">Takoudjou</span>
       </span>
     </span>

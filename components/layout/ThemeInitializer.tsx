@@ -26,6 +26,11 @@
 
 import { useThemeInit } from '@/lib/useTheme';
 
+/**
+ * Composant sans rendu : son seul rôle est d'exécuter `useThemeInit` une fois
+ * au montage. Un composant est nécessaire parce qu'un hook ne peut être
+ * appelé que depuis un composant React.
+ */
 export default function ThemeInitializer() {
   // Aligne l'état Zustand sur ce que le script anti-FOUC a déjà posé sur le document.
   useThemeInit();

@@ -25,10 +25,25 @@
 
 import { structuredData } from '@/lib/seo';
 
+/**
+ * Propriétés acceptées : exactement le premier paramètre de `structuredData`.
+ * `Parameters<typeof f>[0]` déduit ce type automatiquement — si la fonction
+ * change de signature, ce composant suit sans modification.
+ */
 type StructuredDataProps = Parameters<typeof structuredData>[0];
 
+/**
+ * Insère le graphe JSON-LD dans la page.
+ * @param props - Transmises telles quelles à `structuredData()` (lib/seo.ts).
+ */
 export default function StructuredData(props: StructuredDataProps) {
+  // 1. Construit l'objet schema.org ; 2. le convertit en texte JSON ;
+  // 3. remplace chaque `<` par sa forme échappée (voir @remarks ci-dessus).
+  // Dans le code source, '\\u003c' s'écrit avec deux barres obliques pour
+  // produire le texte littéral « < » dans le JSON.
   const json = JSON.stringify(structuredData(props)).replace(/</g, '\\u003c');
 
+  // `dangerouslySetInnerHTML` insère le texte brut sans que React l'échappe :
+  // nécessaire pour un bloc <script>, et sûr ici grâce à l'échappement ci-dessus.
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
 }

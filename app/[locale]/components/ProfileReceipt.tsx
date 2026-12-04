@@ -22,7 +22,17 @@ import '@/components/ui/receipt.css';
 /** Nombre de technologies citées sur la ligne « Stack ». */
 const STACK_LINE_LENGTH = 5;
 
-/** Ligne de reçu : libellé, pointillés, valeur. */
+/**
+ * Ligne de reçu : libellé, pointillés, valeur.
+ *
+ * Rendue en paire `<dt>`/`<dd>` à l'intérieur d'une liste de définitions
+ * `<dl>` : la structure « intitulé → valeur » est ainsi explicite pour les
+ * lecteurs d'écran. Les pointillés sont dessinés en CSS (receipt.css).
+ *
+ * @param label    - Intitulé à gauche (ex. « Statut »).
+ * @param children - Valeur à droite.
+ * @param total    - Si vrai, ligne de total : style renforcé (`rc-total`).
+ */
 function ReceiptLine({ label, children, total = false }: { label: string; children: React.ReactNode; total?: boolean }) {
   return (
     <div className={total ? 'rc-line rc-total' : 'rc-line'}>
@@ -32,15 +42,30 @@ function ReceiptLine({ label, children, total = false }: { label: string; childr
   );
 }
 
+/**
+ * Reçu du profil, présenté comme un ticket de caisse qui sort d'une fente.
+ *
+ * Quatre blocs séparés par des filets pointillés :
+ * 1. en-tête   — nom, poste, ville et fuseau ;
+ * 2. situation — heure locale, statut, missions, poste, formation ;
+ * 3. décompte  — nombre de projets par catégorie, puis total ;
+ * 4. stack     — les technologies les plus utilisées, puis tampon et merci.
+ */
 export default function ProfileReceipt() {
+  // Langue courante, transmise au formateur de l'heure (toujours sur 24 h).
   const locale = useLocale();
   const t = useTranslations('home.receipt');
+  // Noms traduits des catégories de projets (« Web », « Mobile »…).
   const tCategories = useTranslations('project.categories');
 
   return (
+    // <figure> nommée : un lecteur d'écran annonce « Reçu du profil, figure ».
     <figure className="rc" aria-label={t('label')}>
+      {/* Fente de l'imprimante d'où sort le ticket : purement décorative. */}
       <div className="rc-slot" aria-hidden="true" />
+      {/* Le papier du ticket. */}
       <div className="rc-paper">
+        {/* Nom écrit en dur : c'est un nom propre, identique dans toutes les langues. */}
         <p className="rc-head">Kalvin Takoudjou</p>
         <p className="rc-sub">
           {t('role')}
@@ -58,6 +83,8 @@ export default function ProfileReceipt() {
             téléphones — rien ne change, au pixel près. */}
         <hr className="rc-rule" />
         <dl className="rc-lines rc-lines--wrap">
+          {/* Heure actuelle à Lomé : seul îlot client du reçu, rafraîchi
+              toutes les 15 secondes dans le navigateur. */}
           <ReceiptLine label={t('localTime')}>
             <LocalTime locale={locale} timeZone={CONTACT.timeZone} />
           </ReceiptLine>
@@ -67,6 +94,8 @@ export default function ProfileReceipt() {
           <ReceiptLine label={t('education')}>{t('educationValue')}</ReceiptLine>
         </dl>
 
+        {/* Bloc 3 : décompte des projets, une ligne par catégorie, calculé
+            depuis les données. `padNumber` affiche « 03 » plutôt que « 3 ». */}
         <hr className="rc-rule" />
         <dl className="rc-lines rc-lines--wrap">
           {PROJECT_COUNT_BY_CATEGORY.map(({ category, count }) => (
@@ -75,11 +104,14 @@ export default function ProfileReceipt() {
           <ReceiptLine label={t('total')} total>{padNumber(PROJECTS.length)}</ReceiptLine>
         </dl>
 
+        {/* Bloc 4 : les 5 technologies les plus utilisées dans les projets,
+            classées par nombre d'occurrences et séparées par « · ». */}
         <hr className="rc-rule" />
         <p className="rc-stack">
           <strong>{t('stack')}</strong> {mostUsedTechnologies(STACK_LINE_LENGTH).join(' · ')}
         </p>
 
+        {/* Tampon de disponibilité, incliné comme un vrai coup de tampon. */}
         <p className="rc-stamp-row">
           <span className="rc-stamp">{t('stamp')}</span>
         </p>

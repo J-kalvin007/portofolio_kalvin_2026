@@ -32,7 +32,9 @@ import { repositoryUrl, type Project } from '@/lib/data/projects';
 import TicketGallery from './TicketGallery';
 import './showcase.css';
 
+/** Propriétés de la fiche détaillée. */
 interface ProjectDetailProps {
+  /** Le projet à présenter (entrée de lib/data/projects.ts). */
   project: Project;
 }
 
@@ -40,15 +42,20 @@ interface ProjectDetailProps {
    de la modale (`ProjectShowcase`), au-dessus du contenu. */
 export default function ProjectDetail({ project }: ProjectDetailProps) {
   const t = useTranslations('project');
+  // Textes propres au projet (descriptions courte et longue).
   const tData = useTranslations('projects_data');
+  // Messages bruts : accès aux tableaux (`points`) que `t()` ne restitue pas.
   const messages = useMessages();
 
+  // Identifiants uniques reliant chaque titre à sa section (`aria-labelledby`).
+  // Le suffixe « -detail- » les distingue de ceux des billets de l'accueil.
   const titleId = `${project.i18nKey}-detail-titre`;
   const highlightsId = `${project.i18nKey}-detail-realisations`;
   const stackId = `${project.i18nKey}-detail-stack`;
 
   const summary = tData(`${project.i18nKey}.short`);
   const full = tData(`${project.i18nKey}.full`);
+  // URL du dépôt public, ou `undefined` si le code est privé.
   const repository = repositoryUrl(project);
 
   // Domaine et réalisations n'existent que pour les projets décrits en détail.
@@ -63,6 +70,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
 
   return (
     <article className="pj-detail" aria-labelledby={titleId}>
+      {/* En-tête : méta (+ tampon « En production »), titre <h2>, description. */}
       <header className="pj-detail-head">
         <p className="pj-detail-meta">
           <span>{meta}</span>
@@ -71,6 +79,8 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
         <h2 id={titleId} className="pj-detail-title">{project.title}</h2>
         <p className="pj-detail-lead">{lead}</p>
 
+        {/* Boutons d'action, seulement s'il existe au moins un lien :
+            « Voir le site » (principal) et « Code source » (secondaire). */}
         {(project.liveUrl || repository) && (
           <div className="pj-detail-actions">
             {project.liveUrl && (
@@ -93,6 +103,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
           l'ouvrent directement sur leur capture. */}
       <TicketGallery title={project.title} cover={project.coverImage} images={project.images} variant="full" />
 
+      {/* Deux colonnes : réalisations (si renseignées) | technologies. */}
       <div className="pj-detail-cols">
         {highlights.length > 0 && (
           <section aria-labelledby={highlightsId}>

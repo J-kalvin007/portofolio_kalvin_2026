@@ -54,6 +54,19 @@ const readDocumentLocale = (): keyof typeof ERROR_MESSAGES => {
   return documentLocale in ERROR_MESSAGES ? (documentLocale as keyof typeof ERROR_MESSAGES) : FALLBACK_LOCALE;
 };
 
+/**
+ * Périmètre d'erreur de la route `[locale]`.
+ *
+ * Next.js monte ce composant **à la place** de la page qui a planté, en
+ * conservant le layout autour (navigation, pied de page).
+ *
+ * `'use client'` est obligatoire : un périmètre d'erreur React repose sur un
+ * mécanisme qui n'existe que dans le navigateur.
+ *
+ * @param error - L'exception levée par la page ou l'un de ses composants.
+ * @param reset - Relance le rendu de la page ; si la cause était passagère
+ *                (réseau, donnée momentanément absente), la page réapparaît.
+ */
 export default function Error({
   error,
   reset,
@@ -76,8 +89,11 @@ export default function Error({
     console.error('Application error interceptée par error.tsx:', error);
   }, [error]);
 
+  // Textes dans la langue détectée (ou en français par défaut).
   const { title, message } = ERROR_MESSAGES[locale];
 
+  // `reset` est transmis : PageErreur affiche alors un bouton « Réessayer »
+  // en plus du lien de retour à l'accueil.
   return (
     <PageErreur
       title={title}

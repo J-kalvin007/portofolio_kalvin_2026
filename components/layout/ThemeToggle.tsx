@@ -23,14 +23,25 @@ import { Moon, Sun } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useThemeStore } from '@/lib/useTheme';
 
+/**
+ * Classes communes aux deux icônes, superposées au même endroit (`absolute`).
+ * Lors de la bascule, l'une tourne, rétrécit et s'efface pendant que l'autre
+ * fait l'inverse : rotation, échelle et opacité sont animées ensemble.
+ */
 const ICON = 'h-[18px] w-[18px] transition-[rotate,scale,opacity] duration-(--motion-base) ease-emphasized motion-reduce:transition-none';
 
+/**
+ * Bouton lune / soleil de la barre de navigation.
+ * @param className - Classes supplémentaires (placement par le parent).
+ */
 export default function ThemeToggle({ className = '' }: { className?: string }) {
   // Seule l'action est lue : le bouton ne se re-rend pas quand le thème change.
   const setTheme = useThemeStore((state) => state.setTheme);
   const t = useTranslations('theme');
 
+  /** Passe au thème opposé à celui affiché. */
   const toggleTheme = () => {
+    // La classe `dark` sur <html> reflète toujours le thème réellement affiché.
     const isDark = document.documentElement.classList.contains('dark');
     setTheme(isDark ? 'light' : 'dark');
   };
@@ -48,6 +59,8 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
       {/* Mode sombre : le soleil propose le mode clair. */}
       <Sun aria-hidden="true" strokeWidth={2} className={`${ICON} absolute scale-50 rotate-90 opacity-0 dark:scale-100 dark:rotate-0 dark:opacity-100`} />
 
+      {/* Nom accessible du bouton : un seul des deux est visible à la fois
+          pour les lecteurs d'écran (l'autre est en `display: none`). */}
       <span className="sr-only dark:hidden">{t('toDark')}</span>
       <span className="sr-only hidden dark:inline">{t('toLight')}</span>
     </button>

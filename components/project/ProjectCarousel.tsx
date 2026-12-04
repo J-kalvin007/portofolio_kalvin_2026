@@ -43,29 +43,41 @@ const LightboxLayer = dynamic(() => import('./LightboxLayer'), { ssr: false });
  */
 const CLICK_DRAG_TOLERANCE = 8;
 
+/** Propriétés du carrousel. */
 interface ProjectCarouselProps {
+  /** Nom du projet (libellés accessibles). */
   title: string;
   /** Captures du projet, couverture comprise, sans doublon. */
   images: string[];
 }
 
+/**
+ * Carrousel horizontal : grande capture, flèches ‹ ›, compteur « 02 / 06 » et
+ * bande de vignettes. Un clic sur la capture l'ouvre en plein écran.
+ */
 export default function ProjectCarousel({ title, images }: ProjectCarouselProps) {
   const t = useTranslations('gallery');
 
+  // Rang de la capture actuellement au centre (déduit du défilement).
   const [index, setIndex] = useState(0);
   /** Capture ouverte en plein écran, ou `null`. */
   const [zoomed, setZoomed] = useState<number | null>(null);
   /** Tant qu'aucun agrandissement n'a eu lieu, la visionneuse n'est pas chargée. */
   const [hasZoomed, setHasZoomed] = useState(false);
 
+  // Conteneur qui défile horizontalement (la « fenêtre » du carrousel).
   const viewportRef = useRef<HTMLDivElement>(null);
+  // Bande de vignettes, pour y garder la vignette active visible.
   const thumbsRef = useRef<HTMLUListElement>(null);
+  // Point d'appui du pointeur, pour distinguer un clic d'un glissement.
   const pointerOrigin = useRef<{ x: number; y: number } | null>(null);
 
   const count = images.length;
+  // Extrémités : servent à désactiver la flèche correspondante.
   const isFirst = index === 0;
   const isLast = index === count - 1;
 
+  /** `true` si le visiteur a demandé moins d'animations. */
   const prefersLessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ── Déplacement de la vue ───────────────────────────────────────────────
@@ -77,7 +89,10 @@ export default function ProjectCarousel({ title, images }: ProjectCarouselProps)
       const viewport = viewportRef.current;
       if (!viewport) return;
 
+      // Borne la position entre 0 et la dernière capture.
       const clamped = Math.min(Math.max(position, 0), count - 1);
+      // Chaque capture fait exactement la largeur du conteneur : la capture
+      // n° N commence donc à N × largeur.
       viewport.scrollTo({
         left: clamped * viewport.clientWidth,
         behavior: prefersLessMotion() ? 'auto' : 'smooth',
@@ -91,9 +106,13 @@ export default function ProjectCarousel({ title, images }: ProjectCarouselProps)
      et `scroll-snap` garantit que la position finale est un multiple exact. */
   const handleScroll = () => {
     const viewport = viewportRef.current;
+    // Largeur nulle (conteneur masqué) : la division n'aurait pas de sens.
     if (!viewport || viewport.clientWidth === 0) return;
 
+    // Arrondi : pendant le glissement, on bascule dès qu'on a franchi la moitié.
     const position = Math.round(viewport.scrollLeft / viewport.clientWidth);
+    // Renvoyer la valeur courante telle quelle quand rien ne change évite un
+    // rendu React à chaque pixel de défilement.
     setIndex((current) => (current === position ? current : Math.min(Math.max(position, 0), count - 1)));
   };
 
@@ -106,7 +125,10 @@ export default function ProjectCarousel({ title, images }: ProjectCarouselProps)
     if (zoomed !== null) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      // Seules les flèches horizontales nous intéressent.
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      // Avec un modificateur, c'est un raccourci du navigateur (ex. Alt+← =
+      // page précédente) : on le laisse passer.
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       // Une flèche dans un champ de saisie déplace le curseur : on ne la vole pas.
       if ((event.target as HTMLElement | null)?.closest('input, textarea, select')) return;
@@ -128,10 +150,16 @@ export default function ProjectCarousel({ title, images }: ProjectCarouselProps)
   }, [index]);
 
   /* ── Agrandissement ──────────────────────────────────────────────────── */
+  /** Mémorise le point d'appui du pointeur. */
   const rememberPointer = (event: React.PointerEvent) => {
     pointerOrigin.current = { x: event.clientX, y: event.clientY };
   };
 
+  /**
+   * Fabrique le gestionnaire de clic d'une capture (fonction qui renvoie une
+   * fonction : la position est « capturée » pour chaque capture).
+   * N'agrandit que si le pointeur a peu bougé — sinon c'était un glissement.
+   */
   const zoomIfNotDragging = (position: number) => (event: React.MouseEvent) => {
     const origin = pointerOrigin.current;
     const travelled = origin ? Math.hypot(event.clientX - origin.x, event.clientY - origin.y) : 0;
@@ -148,6 +176,8 @@ export default function ProjectCarousel({ title, images }: ProjectCarouselProps)
     setZoomed(null);
   }, [goTo, zoomed]);
 
+  // Navigation dans la visionneuse, en boucle (modulo `count`). `?? 0` couvre
+  // le cas théorique où aucune capture ne serait agrandie.
   const zoomNext = useCallback(() => setZoomed((position) => ((position ?? 0) + 1) % count), [count]);
   const zoomPrev = useCallback(() => setZoomed((position) => ((position ?? 0) - 1 + count) % count), [count]);
   const zoomGoTo = useCallback((position: number) => setZoomed(position), []);
@@ -156,8 +186,11 @@ export default function ProjectCarousel({ title, images }: ProjectCarouselProps)
     <div className="pj-carousel">
       {/* ── Les captures ─────────────────────────────────────────────────── */}
       <div className="pj-carousel-frame">
+        {/* Fenêtre défilante ; chaque défilement met l'index à jour. */}
         <div className="pj-carousel-viewport" ref={viewportRef} onScroll={handleScroll}>
           {images.map((source, position) => (
+            // Une « diapositive » par capture, pleine largeur, point d'arrêt
+            // du `scroll-snap` (voir scene.css).
             <div key={source} className="pj-carousel-slide">
               <button
                 type="button"
@@ -181,6 +214,7 @@ export default function ProjectCarousel({ title, images }: ProjectCarouselProps)
                   loading={Math.abs(position - index) <= 1 ? 'eager' : 'lazy'}
                   draggable={false}
                 />
+                {/* Icône « agrandir » en coin. */}
                 <span className="pj-carousel-zoom-hint" aria-hidden="true">
                   <Maximize2 className="h-4 w-4" />
                 </span>
@@ -214,12 +248,15 @@ export default function ProjectCarousel({ title, images }: ProjectCarouselProps)
 
       {/* ── Compteur et vignettes ────────────────────────────────────────── */}
       <div className="pj-carousel-bar">
+        {/* Compteur « 02 / 06 » : décoratif pour les lecteurs d'écran, qui
+            connaissent déjà la position grâce à `aria-current` des vignettes. */}
         <p className="pj-carousel-count" aria-hidden="true">
           <span>{padNumber(index + 1)}</span>
           <span className="pj-carousel-count-sep">/</span>
           <span>{padNumber(count)}</span>
         </p>
 
+        {/* Vignettes : seulement s'il y a plusieurs captures. */}
         {count > 1 && (
           <ul className="pj-carousel-thumbs" ref={thumbsRef} aria-label={t('imagesLabel')}>
             {images.map((source, position) => (
@@ -242,6 +279,8 @@ export default function ProjectCarousel({ title, images }: ProjectCarouselProps)
         )}
       </div>
 
+      {/* Visionneuse plein écran : chargée au premier agrandissement, puis
+          conservée pour que sa fermeture puisse s'animer. */}
       {hasZoomed && (
         <LightboxLayer
           open={zoomed !== null}

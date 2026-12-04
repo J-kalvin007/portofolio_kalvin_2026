@@ -44,7 +44,9 @@ import './scene.css';
 const WORDS_PER_CHUNK = 12;
 
 /** Vitesse des deux colonnes : temps accordé à un élément, en secondes. */
+// Colonne de gauche : un bloc de texte demande plus de temps de lecture…
 const SECONDS_PER_CHUNK = 5.2;
+// …que la colonne de droite, où chaque élément n'est qu'un logo et un nom.
 const SECONDS_PER_TECH = 3.6;
 
 /**
@@ -57,25 +59,38 @@ const SECONDS_PER_TECH = 3.6;
  * y en a peu.
  */
 function textSize(chunkCount: number): string {
+  // ≤ 3 blocs (≈ 36 mots au plus) : 20 px.
   if (chunkCount <= 3) return '1.25rem';
+  // ≤ 6 blocs (≈ 72 mots au plus) : 17 px.
   if (chunkCount <= 6) return '1.0625rem';
+  // Au-delà : 15 px.
   return '0.9375rem';
 }
 
+/** Propriétés de la scène, transmises par `ProjectShowcase`. */
 interface ProjectSceneProps {
+  /** Nom du projet (libellés accessibles du carrousel). */
   title: string;
   /** Description longue du projet, telle qu'elle défile à gauche. */
   description: string;
   /** Captures, couverture comprise et sans doublon. */
   images: string[];
+  /** Technologies du projet, qui défilent à droite. */
   techStack: string[];
 }
 
-/** Découpe un texte en blocs de lecture d'une longueur régulière. */
+/**
+ * Découpe un texte en blocs de lecture d'une longueur régulière.
+ * Exemple avec 12 mots par bloc : un texte de 30 mots donne 3 blocs
+ * (12 + 12 + 6 mots).
+ */
 function splitIntoChunks(text: string, wordsPerChunk: number): string[] {
+  // Découpe sur tout blanc (espaces, retours à la ligne, tabulations) ;
+  // `filter(Boolean)` retire les chaînes vides dues aux blancs en bord de texte.
   const words = text.split(/\s+/).filter(Boolean);
   const chunks: string[] = [];
 
+  // Avance de `wordsPerChunk` mots à chaque tour et regroupe la tranche.
   for (let start = 0; start < words.length; start += wordsPerChunk) {
     chunks.push(words.slice(start, start + wordsPerChunk).join(' '));
   }
@@ -83,10 +98,16 @@ function splitIntoChunks(text: string, wordsPerChunk: number): string[] {
   return chunks;
 }
 
+/**
+ * Écran d'ouverture de la modale : description qui descend à gauche,
+ * carrousel de captures au centre, technologies qui montent à droite.
+ */
 export default function ProjectScene({ title, description, images, techStack }: ProjectSceneProps) {
   const t = useTranslations('projects_page');
   const tProject = useTranslations('project');
 
+  // `useMemo` : le découpage n'est refait que si la description change,
+  // et non à chaque rendu.
   const chunks = useMemo(() => splitIntoChunks(description, WORDS_PER_CHUNK), [description]);
 
   /* Les clés ne servent pas au rendu — chaque élément est inséré seul dans une
@@ -104,10 +125,12 @@ export default function ProjectScene({ title, description, images, techStack }: 
     [chunks],
   );
 
+  // Éléments de la colonne de droite : logo (ou initiale) + nom.
   const techItems = useMemo(
     () =>
       techStack.map((tech) => (
         <span key={tech} className="pj-tech">
+          {/* Logo connu dans le catalogue d'icônes ? */}
           {tech in TECH_ICONS ? (
             <TechIcon name={tech} className="pj-tech-icon" />
           ) : (
@@ -126,10 +149,12 @@ export default function ProjectScene({ title, description, images, techStack }: 
   return (
     <div className="pj-scene">
       {/* ── Gauche : la description, qui descend ───────────────────────────── */}
+      {/* La taille du texte est transmise au CSS par une variable. */}
       <div
         className="pj-scene-side pj-scene-side--text"
         style={{ '--pj-rain-size': textSize(chunks.length) } as React.CSSProperties}
       >
+        {/* Titre de colonne + indication « survolez pour figer ». */}
         <p className="pj-scene-label">
           {t('descriptionColumn')}
           <span className="pj-scene-hint">{t('pauseHint')}</span>

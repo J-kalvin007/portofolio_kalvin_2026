@@ -24,5 +24,7 @@ import type { ReactNode } from 'react';
  * en premier.
  */
 export default function RootLayout({ children }: { children: ReactNode }): ReactNode {
+  // Transmet tel quel le layout enfant (`[locale]` ou `regie`), qui produit
+  // lui-même le document HTML complet.
   return children;
 }

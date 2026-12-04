@@ -14,9 +14,19 @@ import { SITE_URL, DEFAULT_LOCALE } from '@/lib/site';
  * - Correspondances multilingues réciproques (hreflang 'fr', 'en' et 'x-default').
  */
 export default function sitemap(): MetadataRoute.Sitemap {
+  // Date de génération du fichier, utilisée comme « dernière modification »
+  // de chaque page. Le sitemap étant produit au build, elle correspond à la
+  // date du dernier déploiement.
   const currentDate = new Date();
 
-  // Déclaration explicite des routes indexables du portfolio
+  // Déclaration explicite des routes indexables du portfolio.
+  // - `path`            : chemin sans préfixe de langue ('' = accueil) ;
+  // - `changeFrequency` : rythme de mise à jour indicatif pour les robots ;
+  // - `priorityFr/En`   : importance relative (0 à 1) au sein du site. La
+  //                       version française de l'accueil, langue principale,
+  //                       est la seule à 1.0.
+  // `as const` fige la chaîne en type littéral ('weekly'), exigé par le type
+  // MetadataRoute.Sitemap qui n'accepte pas un simple `string`.
   const routes = [
     {
       path: '',
@@ -44,8 +54,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
+  // `flatMap` : chaque route produit **deux** entrées (fr + en), aplaties en
+  // une seule liste de 8 éléments.
   return routes.flatMap(({ path, changeFrequency, priorityFr, priorityEn }) => {
-    // Balises hreflang réciproques pour le référencement international (Google SEO)
+    // Balises hreflang réciproques pour le référencement international (Google SEO).
+    // Le même objet est partagé par les deux versions : chacune déclare
+    // l'autre comme alternative, condition exigée par Google. `x-default`
+    // désigne la page à servir à un visiteur d'une autre langue.
     const alternates = {
       languages: {
         fr: `${SITE_URL}/fr${path}`,

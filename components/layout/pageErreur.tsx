@@ -64,7 +64,9 @@ const UI_STRINGS = {
   },
 } as const;
 
+/** Langues prises en charge par cette page : les clés de `UI_STRINGS` (« fr » | « en »). */
 type ErrorLocale = keyof typeof UI_STRINGS;
+/** Langue utilisée tant que la vraie n'est pas connue (rendu serveur) ou si elle est inconnue. */
 const FALLBACK_LOCALE: ErrorLocale = 'fr';
 
 /** Langue posée sur `<html lang>` par l'appelant, si elle est connue. */
@@ -73,7 +75,17 @@ const readDocumentLocale = (): ErrorLocale => {
   return documentLocale in UI_STRINGS ? (documentLocale as ErrorLocale) : FALLBACK_LOCALE;
 };
 
-/** Réglages d'une animation d'entrée (`.err-rise`, voir `app/globals.css`). */
+/**
+ * Réglages d'une animation d'entrée (`.err-rise`, voir `app/globals.css`).
+ *
+ * Les valeurs passent par des variables CSS plutôt que par des classes : un
+ * seul jeu de règles CSS sert ainsi tous les éléments, chacun avec son délai.
+ *
+ * @param delay - Retard avant le début de l'animation, en secondes.
+ * @param shift - Distance verticale de départ (ex. `'16px'` : l'élément monte
+ *                de 16 px en apparaissant). `'0px'` = simple fondu.
+ * @returns Un objet `style` React portant `--err-delay` et `--err-shift`.
+ */
 const rise = (delay: number, shift = '0px') =>
   ({ '--err-delay': `${delay}s`, '--err-shift': shift }) as React.CSSProperties;
 
@@ -84,19 +96,36 @@ const ACTION_BASE =
 const ACTION_PRIMARY = `${ACTION_BASE} bg-stamp text-white hover:bg-stamp/90`;
 const ACTION_SECONDARY = `${ACTION_BASE} border border-paper-line text-paper-ink hover:border-paper-ink`;
 
+/** Propriétés acceptées par `PageErreur`. Toutes sont facultatives. */
 interface PageErreurProps {
   /** Code affiché en grand (« 404 »). Absent pour une erreur d'exécution. */
   code?: string;
+  /** Titre principal (`<h1>`). À défaut : « Page introuvable ». */
   title?: string;
+  /** Paragraphe d'explication sous le titre. À défaut : message 404 générique. */
   message?: string;
   /** Fourni par un périmètre d'erreur Next.js : propose de réessayer. */
   reset?: () => void;
 }
 
+/**
+ * Billet d'erreur affiché au centre de l'écran.
+ *
+ * Deux modes, choisis par la présence de `reset` :
+ * - **404** (`reset` absent) : boutons « Retour à l'accueil » et « Page
+ *   précédente », plus un compte à rebours qui ramène à l'accueil ;
+ * - **erreur d'exécution** (`reset` fourni) : boutons « Retour à l'accueil »
+ *   et « Réessayer », sans redirection automatique.
+ */
 export default function PageErreur({ code, title, message, reset }: PageErreurProps) {
+  // Routeur de Next.js (et non de next-intl) : ce composant peut s'afficher
+  // hors du contexte de langue, où le routeur localisé n'existe pas.
   const router = useRouter();
+  // Secondes restantes avant la redirection automatique.
   const [countdown, setCountdown] = useState(REDIRECT_DELAY);
+  // Vrai tant que le pointeur survole le billet ou qu'un bouton a le focus.
   const [isPaused, setIsPaused] = useState(false);
+  // Vrai dès que le visiteur a cliqué sur « × » : plus aucune redirection.
   const [isCancelled, setIsCancelled] = useState(false);
 
   // Repli au rendu serveur, langue réelle ensuite, sans écart d'hydratation.
@@ -135,6 +164,11 @@ export default function PageErreur({ code, title, message, reset }: PageErreurPr
     router.replace(homeUrl);
   }, [countdown, isCancelled, shouldAutoRedirect, homeUrl, router]);
 
+  /**
+   * Bouton « Retour à l'accueil ». Le décompte est d'abord annulé : sinon,
+   * l'effet ci-dessus pourrait déclencher une seconde navigation pendant
+   * que la première est en cours.
+   */
   const goHome = () => {
     setIsCancelled(true);
     router.replace(homeUrl);
@@ -144,10 +178,18 @@ export default function PageErreur({ code, title, message, reset }: PageErreurPr
   const pauseCountdown = useCallback(() => setIsPaused(true), []);
   const resumeCountdown = useCallback(() => setIsPaused(false), []);
 
+  // Avancement du décompte, de 0 (début) à 1 (redirection) : pilote le
+  // remplissage de l'anneau SVG.
   const progress = (REDIRECT_DELAY - countdown) / REDIRECT_DELAY;
 
   return (
+    // Plein écran moins la hauteur de la barre de navigation (4rem). `svh`
+    // (small viewport height) ignore la barre d'adresse mobile qui se replie,
+    // et évite ainsi un saut de mise en page au défilement.
     <div className="grid min-h-[calc(100svh-4rem)] place-items-center bg-canvas px-4 pb-16 pt-28 text-ink sm:px-6">
+      {/* Le billet. Survol, sortie et focus pilotent la pause du décompte.
+          `onFocusCapture` (phase de capture) réagit au focus de n'importe quel
+          bouton à l'intérieur, pas seulement du conteneur lui-même. */}
       <div
         className="err-rise err-ticket w-full max-w-[30rem]"
         style={rise(0, '16px')}
@@ -164,19 +206,30 @@ export default function PageErreur({ code, title, message, reset }: PageErreurPr
               `globals.css`). Dès que la largeur le permet, les deux tiennent
               sur une seule ligne, comme avant. */}
           <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+            {/* Grand numéro décoratif : masqué aux lecteurs d'écran, le titre
+                <h1> dit déjà la même chose en toutes lettres. */}
             {code && <p className="err-code" aria-hidden="true">{code}</p>}
+            {/* Tampon incliné, qui apparaît 0,35 s après le billet. */}
             <p className="err-stamp err-rise" style={rise(0.35)}>
               {code ? strings.stampNotFound : strings.stampError}
             </p>
           </div>
 
+          {/* `??` : texte fourni par l'appelant, sinon texte par défaut. */}
           <h1 className="mt-4 text-heading font-bold text-balance">{title ?? strings.defaultTitle}</h1>
           <p className="mt-3 text-pretty text-paper-muted">{message ?? strings.defaultMessage}</p>
 
+          {/* Bandeau du compte à rebours (404 uniquement, après hydratation). */}
           {showCountdown && (
             <div className="mt-6 flex items-center gap-3 border-y border-dashed border-paper-line py-3">
+              {/* Anneau de progression. `-rotate-90` fait partir le tracé de
+                  midi au lieu de 3 h. Technique : un trait pointillé dont
+                  le tiret fait tout le périmètre ; en décalant ce tiret
+                  (`strokeDashoffset`), on révèle progressivement le cercle. */}
               <svg className="h-6 w-6 shrink-0 -rotate-90" viewBox="0 0 24 24" aria-hidden="true">
+                {/* Piste de fond, toujours complète. */}
                 <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2" className="text-paper-line" />
+                {/* Arc coloré, qui se remplit avec `progress`. */}
                 <circle
                   cx="12"
                   cy="12"
@@ -189,9 +242,15 @@ export default function PageErreur({ code, title, message, reset }: PageErreurPr
                   className="err-ring text-stamp"
                 />
               </svg>
+              {/* `aria-live="polite"` : le lecteur d'écran annonce le nouveau
+                  nombre sans interrompre ce qu'il lit. `tabular-nums` donne à
+                  tous les chiffres la même largeur : le texte ne tressaute pas. */}
               <span aria-live="polite" className="flex-1 text-caption font-medium tabular-nums">
                 {strings.redirectIn(countdown)}
               </span>
+              {/* Bouton « × » : annule définitivement la redirection. Icône
+                  seule, d'où `aria-label` (lecteurs d'écran) et `title`
+                  (infobulle au survol). */}
               <button
                 type="button"
                 onClick={() => setIsCancelled(true)}
@@ -204,10 +263,13 @@ export default function PageErreur({ code, title, message, reset }: PageErreurPr
             </div>
           )}
 
+          {/* Actions : empilées sur mobile, côte à côte dès `sm`. */}
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <button type="button" onClick={goHome} className={ACTION_PRIMARY}>
               {strings.home}
             </button>
+            {/* Seconde action : « Réessayer » si l'appelant sait relancer le
+                rendu (erreur d'exécution), sinon « Page précédente » (404). */}
             {reset ? (
               <button type="button" onClick={reset} className={ACTION_SECONDARY}>
                 {strings.retry}

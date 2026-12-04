@@ -9,7 +9,11 @@
  * (`app/design-system.css`).
  */
 
-/** Conteneur de largeur de contenu, avec la gouttière latérale du site. */
+/**
+ * Conteneur de largeur de contenu, avec la gouttière latérale du site.
+ * Centré (`mx-auto`), largeur max `--container-content` ; marges latérales
+ * de 16 px sur mobile, 24 px dès `sm`, 32 px dès `lg`.
+ */
 export const CONTAINER = 'mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8';
 
 /** Anneau de focus clavier (le contour global de `globals.css` sert de filet). */
@@ -22,6 +26,9 @@ export const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-
  * la classe n'a aucun effet tant que l'éclairage des boutons n'est pas activé
  * depuis la régie.
  */
+// Ligne 1 : forme et couleurs. Ligne 2 : survol (le bouton monte de 2 px et
+// son ombre grandit), sauf si moins d'animations est demandé. Ligne 3 : état
+// désactivé (curseur interdit, opacité réduite, aucun effet de survol).
 export const BUTTON_PRIMARY =
   'vx-glow inline-flex items-center justify-center gap-2 rounded-control bg-brand px-5 py-3.5 text-[0.9375rem] font-semibold text-brand-ink shadow-e1 cursor-pointer ' +
   'transition-[transform,box-shadow] duration-(--motion-fast) ease-emphasized hover:-translate-y-0.5 hover:shadow-e2 motion-reduce:transform-none ' +

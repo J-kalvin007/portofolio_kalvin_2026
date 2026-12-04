@@ -27,12 +27,18 @@ import { SITE_NAME, SITE_URL } from '@/lib/site';
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    // Nom complet : affiché sur l'écran de démarrage et dans la liste des applis.
     name: 'Kalvin Takoudjou <-> Portfolio',
+    // Nom court : affiché sous l'icône de l'écran d'accueil (place limitée).
     short_name: 'Kalvin',
     description: 'Portfolio de Kalvin Takoudjou <-> Ingénieur logiciel full-stack & mobile basé à Lomé, Togo.',
+    // Page ouverte au lancement de l'application installée.
     start_url: `${SITE_URL}/fr`,
+    // Périmètre de l'application : toute URL hors de `/` s'ouvrirait dans le
+    // navigateur au lieu de la fenêtre de l'application.
     scope: '/',
     display: 'standalone',
+    // Orientation préférée sur mobile : portrait, à l'endroit.
     orientation: 'portrait-primary',
 
     /* ── Couleurs ──────────────────────────────────────────────────────────
@@ -44,8 +50,11 @@ export default function manifest(): MetadataRoute.Manifest {
 
     /* ── Icônes ────────────────────────────────────────────────────────────
        Chaque entrée correspond à un fichier physique présent dans `public/`.
-       `purpose: 'any maskable'` permet aux lanceurs Android de recadrer
-       l'icône à volonté (cercle, squircle, etc.) sans bord blanc.
+       - `purpose: 'any'`      : icône affichée telle quelle ;
+       - `purpose: 'maskable'` : icône avec marge de sécurité, que les
+         lanceurs Android peuvent recadrer à volonté (cercle, squircle…)
+         sans bord blanc ni logo coupé.
+       Le navigateur choisit lui-même la taille la plus adaptée.
        ───────────────────────────────────────────────────────────────────── */
     icons: [
       {
@@ -87,6 +96,7 @@ export default function manifest(): MetadataRoute.Manifest {
 
     /* ── Langue ─────────────────────────────────────────────────────────── */
     lang: 'fr',
+    // Sens de lecture : de gauche à droite (left-to-right).
     dir: 'ltr',
   };
 }

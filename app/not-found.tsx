@@ -45,6 +45,7 @@ const NOT_FOUND_MESSAGES = {
   },
 } as const;
 
+/** Langues prises en charge par cette page : « fr » | « en ». */
 type NotFoundLocale = keyof typeof NOT_FOUND_MESSAGES;
 
 /** Langue de repli, alignée sur la locale par défaut de l'application. */
@@ -52,10 +53,16 @@ const FALLBACK_LOCALE: NotFoundLocale = 'fr';
 
 /** Langue déclarée par le navigateur, si elle fait partie des langues du site. */
 const readBrowserLocale = (): NotFoundLocale => {
+  // `navigator.language` vaut par ex. « fr-FR » ou « en-US » : on ne garde
+  // que les deux premières lettres, le code de langue.
   const browserLocale = navigator.language.slice(0, 2);
   return browserLocale in NOT_FOUND_MESSAGES ? (browserLocale as NotFoundLocale) : FALLBACK_LOCALE;
 };
 
+/**
+ * Page 404 de dernier niveau, servie pour une adresse qui ne passe pas par
+ * le segment `[locale]`. Elle construit elle-même tout le document HTML.
+ */
 export default function NotFound() {
   /*
    * Langue et thème ne sont connus que dans le navigateur. Au rendu serveur :
@@ -68,6 +75,10 @@ export default function NotFound() {
 
   const { title, message } = NOT_FOUND_MESSAGES[locale];
 
+  // Document complet. Le thème est appliqué de trois façons, comme dans le
+  // layout principal : classe `dark` (variantes Tailwind), attribut
+  // `data-theme` (variables CSS du design system) et `color-scheme` (barres
+  // de défilement et champs natifs du navigateur).
   return (
     <html lang={locale} className={`${fontVariables}${isDark ? ' dark' : ''}`} data-theme={isDark ? 'dark' : 'light'} style={{ colorScheme: isDark ? 'dark' : 'light' }}>
       <body className={poppins.className}>

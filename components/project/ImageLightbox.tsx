@@ -1,5 +1,22 @@
 "use client";
 
+/**
+ * @file ImageLightbox.tsx
+ * @description Visionneuse plein écran des captures d'un projet.
+ *
+ * Commandes disponibles :
+ *  - **souris**   : flèches ‹ ›, vignettes en bas, × pour fermer, clic dans
+ *                   le vide pour fermer ;
+ *  - **clavier**  : ← → pour naviguer, Échap pour fermer, Tab confiné ;
+ *  - **tactile**  : glisser à gauche/droite pour naviguer, vers le haut ou
+ *                   le bas pour fermer (le fond s'éclaircit avec le geste).
+ *
+ * @architecture
+ * Animée avec framer-motion. Ce module n'est jamais importé directement : il
+ * passe par `LightboxLayer`, lui-même chargé à la demande par `TicketGallery`.
+ * framer-motion n'est donc téléchargé qu'à la première ouverture.
+ */
+
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -25,10 +42,22 @@ const DISMISS_FADE_RANGE = 320;
 /** Déplacement (px) au-delà duquel un clic est traité comme un glissement. */
 const CLICK_DRAG_TOLERANCE = 8;
 
-/** Courbe d'entrée/sortie — décélération franche, sans rebond. */
+/**
+ * Courbe d'entrée/sortie — décélération franche, sans rebond.
+ * Les quatre nombres sont les points de contrôle d'une courbe de Bézier
+ * cubique, comme `cubic-bezier(0.16, 1, 0.3, 1)` en CSS.
+ */
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
-/** Variantes de translation latérale, orientées par le sens de navigation. */
+/**
+ * Variantes de translation latérale, orientées par le sens de navigation.
+ *
+ * `direction` vaut +1 (image suivante) ou -1 (précédente) :
+ * - `enter`  : la nouvelle image arrive du côté où l'on va (48 px de décalage) ;
+ * - `center` : position de repos ;
+ * - `exit`   : l'ancienne image part du côté opposé.
+ * Le léger `scale: 0.985` ajoute une impression de profondeur.
+ */
 const slideVariants = {
     enter: (direction: number) => ({ opacity: 0, x: direction * 48, scale: 0.985 }),
     center: { opacity: 1, x: 0, scale: 1 },
@@ -52,10 +81,15 @@ const slideVariants = {
 interface ImageLightboxProps {
     /** Nom du projet : il figure dans le texte alternatif de chaque capture. */
     title: string;
+    /** Chemins des captures, dans l'ordre de la série. */
     images: string[];
+    /** Rang de la capture affichée (0 = première). */
     currentIndex: number;
+    /** Demande de fermeture (le parent passe `open` à faux). */
     onClose: () => void;
+    /** Capture suivante (boucle sur la première après la dernière). */
     onNext: (e?: React.MouseEvent) => void;
+    /** Capture précédente (boucle sur la dernière avant la première). */
     onPrev: (e?: React.MouseEvent) => void;
     /** Accès direct à une capture (rail de vignettes). */
     onGoTo: (index: number) => void;
@@ -70,7 +104,10 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
      */
     const tGallery = useTranslations('gallery');
 
+    // Vrai si le visiteur a activé « réduire les animations » dans son système :
+    // les glissements sont alors remplacés par de simples fondus.
     const shouldReduceMotion = useReducedMotion();
+    // Racine du dialogue : reçoit le focus et délimite le piège à focus.
     const containerRef = useRef<HTMLDivElement>(null);
 
     /* ═══════════════════════════════════════════════════════════════════════
@@ -84,15 +121,21 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
        geste de fermeture) se termine souvent hors de l'image, et ne doit pas
        être pris pour un clic dans le vide.
        ═══════════════════════════════════════════════════════════════════════ */
+    // Coordonnées du pointeur au moment de l'appui (bouton enfoncé / doigt posé).
+    // Une `ref` et non un état : la changer ne doit provoquer aucun rendu.
     const pointerOrigin = useRef<{ x: number; y: number } | null>(null);
 
+    /** Mémorise le point de départ du pointeur à chaque appui. */
     const rememberPointer = useCallback((event: React.PointerEvent) => {
         pointerOrigin.current = { x: event.clientX, y: event.clientY };
     }, []);
 
+    /** Ferme la visionneuse si le clic est un vrai clic, tombé dans le vide. */
     const closeOnVoidClick = useCallback(
         (event: React.MouseEvent) => {
             const origin = pointerOrigin.current;
+            // Distance parcourue entre l'appui et le relâchement (théorème de
+            // Pythagore : `Math.hypot(dx, dy)` = √(dx² + dy²)).
             const travelled = origin ? Math.hypot(event.clientX - origin.x, event.clientY - origin.y) : 0;
 
             // L'image et les commandes portent `data-lightbox-keep` : un clic sur
@@ -115,20 +158,33 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
     // corrigeait au rendu suivant.
     const [navigation, setNavigation] = useState({ index: currentIndex, direction: 0 });
     if (navigation.index !== currentIndex) {
+        // Écart entre l'ancien et le nouvel index (+1 = suivante, -1 = précédente).
         const delta = currentIndex - navigation.index;
         const total = images.length;
 
         // Un saut d'amplitude maximale correspond à un bouclage : le sens réel est inversé.
+        // Exemple avec 5 images : passer de 4 à 0 donne delta = -4, mais c'est
+        // un « suivant » ; l'animation doit donc aller vers la gauche.
+        // (Avec 2 images seulement, impossible de distinguer : pas d'inversion.)
         const isWrapAround = total > 2 && Math.abs(delta) === total - 1;
         setNavigation({ index: currentIndex, direction: isWrapAround ? -Math.sign(delta) : Math.sign(delta) });
     }
     const direction = navigation.direction;
 
     /* ── Geste vertical couplé à l'opacité et à l'échelle ──────────────────── */
+    // Déplacement vertical courant du geste. Une « motion value » se met à jour
+    // à chaque image d'animation SANS provoquer de rendu React : fluide.
     const dragY = useMotionValue(0);
+    // `useTransform` convertit une plage en une autre : à 0 px le fond est
+    // opaque (1) ; à ±320 px, il est transparent (0). Entre les deux, linéaire.
     const backdropOpacity = useTransform(dragY, [-DISMISS_FADE_RANGE, 0, DISMISS_FADE_RANGE], [0, 1, 0]);
+    // Même principe pour l'échelle : l'image rétrécit jusqu'à 86 % en s'éloignant.
     const contentScale = useTransform(dragY, [-DISMISS_FADE_RANGE, 0, DISMISS_FADE_RANGE], [0.86, 1, 0.86]);
 
+    /**
+     * Fin d'un glissement : décide s'il faut fermer, naviguer ou ne rien faire.
+     * `info.offset` = distance parcourue, `info.velocity` = vitesse au lâcher.
+     */
     const handleDragEnd = useCallback(
         (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
             const { offset, velocity } = info;
@@ -144,7 +200,9 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
             const isDecisiveSwipe =
                 Math.abs(offset.x) > SWIPE_DISTANCE_THRESHOLD || Math.abs(velocity.x) > SWIPE_VELOCITY_THRESHOLD;
 
+            // Geste trop timide : l'image revient simplement au centre.
             if (!isDecisiveSwipe) return;
+            // Doigt parti vers la gauche → image suivante (comme on tourne une page).
             if (offset.x < 0) onNext();
             else onPrev();
         },
@@ -156,9 +214,12 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
        La largeur de la barre de défilement est compensée : sans cela, le fond
        de page se décale d'une dizaine de pixels à l'ouverture.
        ═══════════════════════════════════════════════════════════════════════ */
+    // Tableau de dépendances vide : verrouillé au montage, libéré au démontage.
     useEffect(() => {
         const { body, documentElement } = document;
+        // Largeur de la barre de défilement (0 sur mobile).
         const scrollbarWidth = window.innerWidth - documentElement.clientWidth;
+        // Valeurs d'origine, restaurées à l'identique au démontage.
         const previousOverflow = body.style.overflow;
         const previousPaddingRight = body.style.paddingRight;
 
@@ -176,6 +237,8 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
        ═══════════════════════════════════════════════════════════════════════ */
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
+            // `preventDefault` sur chaque touche gérée : empêche le
+            // navigateur de faire défiler la page en arrière-plan.
             switch (event.key) {
                 case 'Escape':
                     event.preventDefault();
@@ -217,6 +280,8 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
 
     /* ── Prise de focus à l'ouverture, restitution à la fermeture ──────────── */
     useEffect(() => {
+        // Élément actif avant l'ouverture (la vignette cliquée) : il retrouve
+        // le focus à la fermeture, le visiteur au clavier ne perd pas sa place.
         const previouslyFocused = document.activeElement as HTMLElement | null;
         containerRef.current?.focus({ preventScroll: true });
 
@@ -232,6 +297,9 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
             images[(currentIndex - 1 + images.length) % images.length],
         ];
 
+        // Créer un objet Image et lui donner une `src` suffit à lancer le
+        // téléchargement ; le navigateur met le fichier en cache, et la
+        // vraie balise <img> l'affichera sans attendre.
         neighbours.forEach((source) => {
             const preloader = new window.Image();
             preloader.src = source;
@@ -242,8 +310,12 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
     const galleryLabel = tGallery('label');
     const thumbnailLabel = (position: number) => tGallery('goTo', { position });
 
+    // Rien au rendu serveur : `document.body`, cible du portail, n'y existe pas.
     if (!isMounted) return null;
 
+    // `createPortal(contenu, cible)` : le contenu est rendu dans <body>, hors
+    // de l'arbre DOM de la carte, mais reste un enfant React (contexte,
+    // événements et traductions continuent de fonctionner normalement).
     return createPortal(
         <motion.div
             ref={containerRef}
@@ -270,10 +342,15 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
             />
 
             {/* Conteneur principal de l'image avec animation de transition */}
+            {/* `touch-none` : le navigateur ne traite pas lui-même le geste
+                tactile (défilement, zoom) — framer-motion le reçoit en entier. */}
             <motion.div
                 className="relative w-full h-full max-w-6xl max-h-[90vh] flex items-center justify-center cursor-grab active:cursor-grabbing touch-none"
+                // Glisser activé, sauf si le visiteur préfère moins d'animations.
                 drag={shouldReduceMotion ? false : true}
+                // Contraintes à 0 : l'image revient toujours au centre au lâcher…
                 dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
+                // …mais suit le doigt à 10 % de sa course (effet élastique).
                 dragElastic={0.1}
                 onDragEnd={handleDragEnd}
                 style={{ y: dragY, scale: shouldReduceMotion ? 1 : contentScale }}
@@ -283,12 +360,23 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
                 transition={{ duration: 0.36, ease: EASE_OUT_EXPO }}
             >
                 {/* Image affichée avec mode 'contain' pour s'assurer qu'elle rentre dans l'écran */}
+                {/* - `initial={false}` : pas d'animation d'entrée pour la toute
+                      première image (la visionneuse s'anime déjà en entier) ;
+                    - `mode="popLayout"` : l'image sortante est retirée du flux
+                      aussitôt, les deux images se croisent sans se pousser ;
+                    - `custom` : transmet le sens aux variantes, y compris à
+                      l'image qui SORT (qui n'a plus accès aux props à jour). */}
                 <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+                    {/* `key` change à chaque image : React traite chaque
+                        capture comme un nouvel élément, ce qui déclenche la
+                        sortie de l'ancienne et l'entrée de la nouvelle. */}
                     <motion.img
                         key={currentIndex}
                         custom={direction}
                         src={images[currentIndex]}
                         alt={tGallery('screenshotAlt', { title, position: currentIndex + 1 })}
+                        // Désactive le glisser-déposer natif de l'image, qui
+                        // entrerait en conflit avec le geste de navigation.
                         draggable={false}
                         /* Cliquer l'image ne ferme pas : seul le vide autour ferme. */
                         data-lightbox-keep=""
@@ -372,6 +460,7 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
                             <span className="text-white/60">{images.length}</span>
                         </span>
 
+                        {/* Fin séparateur vertical décoratif. */}
                         <span aria-hidden="true" className="w-px h-4 bg-white/15" />
 
                         {/* Bouton de fermeture */}
@@ -404,6 +493,10 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
 
             {/* ── Rail de vignettes : donne la profondeur de la série d'un coup d'œil ── */}
             {images.length > 1 && (
+                // Centré en bas, visible dès `md`. Largeur limitée à 70 % de
+                // l'écran : au-delà, le rail défile horizontalement, barre de
+                // défilement masquée (Firefox : `scrollbar-width`, Chrome/Safari :
+                // `::-webkit-scrollbar`).
                 <div
                     className="absolute bottom-4 left-1/2 -translate-x-1/2 hidden md:flex items-center gap-2
                                p-2 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 max-w-[70vw] overflow-x-auto
@@ -417,6 +510,7 @@ const ImageLightbox = ({ title, images, currentIndex, onClose, onNext, onPrev, o
                             // « suivant » ou « précédent » que d'images d'écart.
                             onClick={() => onGoTo(position)}
                             aria-label={thumbnailLabel(position + 1)}
+                            // Signale la vignette de l'image affichée.
                             aria-current={position === currentIndex}
                             className={`relative shrink-0 h-12 w-16 rounded-lg overflow-hidden
                                         transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
