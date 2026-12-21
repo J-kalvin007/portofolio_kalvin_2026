@@ -16,17 +16,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import { PROJECTS, PROJECT_COUNT_BY_CATEGORY, mostUsedTechnologies } from '@/lib/data/projects';
 import { CONTACT } from '@/lib/site';
 import { padNumber } from '@/lib/format';
-import { barcodeBars } from '@/lib/barcode';
 import LocalTime from '@/components/ui/LocalTime';
 import '@/components/ui/receipt.css';
 
 /** Nombre de technologies citées sur la ligne « Stack ». */
 const STACK_LINE_LENGTH = 5;
-
-/** Largeur du code-barres du reçu, en unités de son `viewBox`. */
-const BARCODE_WIDTH = 150;
-/** Barres du code-barres, tirées du nom : identiques à chaque rendu (lib/barcode.ts). */
-const BARCODE = barcodeBars('kalvin-takoudjou-profil', BARCODE_WIDTH);
 
 /**
  * Ligne de reçu : libellé, pointillés, valeur.
@@ -67,17 +61,10 @@ export default function ProfileReceipt() {
   return (
     // <figure> nommée : un lecteur d'écran annonce « Reçu du profil, figure ».
     <figure className="rc" aria-label={t('label')}>
-      {/* Tête de l'imprimante d'où sort le ticket : boîtier, voyant d'état,
-          monogramme gravé et fente. Purement décorative. */}
-      <div className="rc-printer" aria-hidden="true">
-        <span className="rc-led" />
-        <span className="rc-printer-mono kt-mono" />
-        <span className="rc-slot" />
-      </div>
+      {/* Fente de l'imprimante d'où sort le ticket : purement décorative. */}
+      <div className="rc-slot" aria-hidden="true" />
       {/* Le papier du ticket. */}
       <div className="rc-paper">
-        {/* Monogramme en tête, comme le logo imprimé d'un vrai ticket de caisse. */}
-        <span className="rc-logo kt-mono" aria-hidden="true" />
         {/* Nom écrit en dur : c'est un nom propre, identique dans toutes les langues. */}
         <p className="rc-head">Kalvin Takoudjou</p>
         <p className="rc-sub">
@@ -128,12 +115,6 @@ export default function ProfileReceipt() {
         <p className="rc-stamp-row">
           <span className="rc-stamp">{t('stamp')}</span>
         </p>
-        {/* Code-barres de pied de ticket (décor). */}
-        <svg className="rc-barcode" viewBox={`0 0 ${BARCODE_WIDTH} 24`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          {BARCODE.map(({ x, width }) => (
-            <rect key={x} x={x} y="0" width={width} height="24" />
-          ))}
-        </svg>
         <p className="rc-thanks">{t('thanks')}</p>
       </div>
     </figure>

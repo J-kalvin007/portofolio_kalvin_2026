@@ -14,213 +14,55 @@
  */
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   ▌ EN-TÊTE — mot clé du titre et bande de preuves
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Mot clé du titre : Bodoni Moda italique, la police d'accent de la charte,
-   un ton plus léger que le reste du titre, et souligné d'un trait bleu qui
-   se dessine à l'arrivée sur la page. */
-.hm-accent {
-  position: relative;
-  font-family: var(--font-accent);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.hm-accent::after {
-  content: '';
-  position: absolute;
-  left: 0.04em;
-  right: 0.02em;
-  bottom: 0.14em;
-  height: 0.065em;
-  border-radius: 1px;
-  background: var(--ds-brand);
-  transform-origin: left center;
-  animation: hm-underline 1.1s var(--ease-emphasized) 0.5s backwards;
-}
-@keyframes hm-underline {
-  from { transform: scaleX(0); }
-}
-
-/* Bande de preuves : quatre chiffres comptés dans les données, en Bodoni Moda,
-   séparés par des filets pointillés de reçu. */
-.hm-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem 0;
-  margin: 1.25rem 0 0;
-  padding-top: 1.5rem;
-  border-top: 1px dashed var(--ds-line-strong);
-}
-@media (min-width: 40rem) {
-  .hm-facts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.hm-facts > div {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 0.35rem;
-  padding-inline: 0 1rem;
-}
-@media (min-width: 40rem) {
-  .hm-facts > div + div {
-    padding-left: 1.25rem;
-    border-left: 1px dashed var(--ds-line);
-  }
-}
-.hm-facts dt {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ds-ink-muted);
-}
-/* Le chiffre passe au-dessus de son libellé à l'écran, mais reste après lui
-   dans le HTML (« libellé → valeur ») : les chiffres s'alignent par le haut,
-   même quand un libellé tient sur deux lignes. */
-.hm-facts dd {
-  order: -1;
-  margin: 0;
-  font-family: var(--font-accent);
-  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: lining-nums tabular-nums;
-  color: var(--ds-ink);
-}
-/* Fuseau : du texte, pas un chiffre — même corps, en bleu de la marque. */
-.hm-facts dd.hm-facts-text {
-  color: var(--ds-brand-text);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
    ▌ LE REÇU DU PROFIL
    ═══════════════════════════════════════════════════════════════════════════ */
 .rc {
   position: relative;
   justify-self: center;
-  /* Réserve le débord de la tête d'imprimante (1 rem de chaque côté). */
-  width: min(100% - 2rem, 23rem);
+  /* Réserve le débord de la fente (0,9 rem de chaque côté) dans la gouttière. */
+  width: min(100% - 1.8rem, 22.5rem);
   margin: 0;
-  isolation: isolate;
+  /* L'ombre suit la découpe dentelée (un box-shadow serait coupé par le masque) */
+  filter: drop-shadow(0 1px 1px hsl(var(--ds-shadow-color) / 0.1)) drop-shadow(0 18px 22px hsl(var(--ds-shadow-color) / 0.18));
 }
-/* Lueur douce derrière le ticket : un dégradé radial, sans filtre de flou. */
-.rc::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -12% -30% -8%;
-  pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--ds-brand) 16%, transparent), transparent 72%);
-}
-.dark .rc::before {
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--ds-brand) 14%, transparent), transparent 72%);
+.dark .rc {
+  filter: drop-shadow(0 1px 1px hsl(var(--ds-shadow-color) / 0.6)) drop-shadow(0 20px 28px hsl(var(--ds-shadow-color) / 0.7));
 }
 
-/* ── Tête d'imprimante ──────────────────────────────────────────────────────
-   Un boîtier encre en relief, éclairé par le haut, qui porte un voyant d'état
-   et le monogramme gravé. La fente est en bas : le ticket en sort. */
-.rc-printer {
+/* Fente d'impression dont sort le reçu */
+.rc-slot {
   position: relative;
   z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 2.75rem;
-  margin-inline: -1rem;
-  padding: 0 1rem 0.55rem;
-  border-radius: 1rem 1rem 0.55rem 0.55rem;
-  background: linear-gradient(180deg, #2a313b, #161b22 55%, #0d1116);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    inset 0 -1px 0 rgb(0 0 0 / 0.5),
-    0 10px 24px -12px hsl(var(--ds-shadow-color) / 0.55);
+  height: 0.75rem;
+  margin-inline: -0.9rem;
+  border-radius: 0.45rem;
+  background: #1b2028;
+  box-shadow: inset 0 -3px 0 rgb(255 255 255 / 0.07);
 }
-.dark .rc-printer {
-  background: linear-gradient(180deg, #232931, #0f1318 55%, #07090c);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.09),
-    inset 0 0 0 1px var(--ds-line),
-    0 12px 26px -12px rgb(0 0 0 / 0.8);
-}
-/* Voyant d'état : vert, il pulse doucement — l'imprimante est en marche. */
-.rc-led {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 0 3px rgb(74 222 128 / 0.18), 0 0 10px rgb(74 222 128 / 0.6);
-  animation: rc-led 2.4s ease-in-out infinite;
-}
-@keyframes rc-led {
-  50% { opacity: 0.45; box-shadow: 0 0 0 2px rgb(74 222 128 / 0.1), 0 0 4px rgb(74 222 128 / 0.3); }
-}
-/* Monogramme gravé dans le boîtier : un relief, pas une couleur. */
-.rc-printer-mono {
-  height: 1.35rem;
-  color: rgb(255 255 255 / 0.22);
-}
-/* Fente d'impression, en bas du boîtier. */
-.rc-slot {
-  position: absolute;
-  left: 1.6rem;
-  right: 1.6rem;
-  bottom: 0.3rem;
-  height: 0.22rem;
-  border-radius: 999px;
+.dark .rc-slot {
   background: #05070a;
-  box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px var(--ds-line);
 }
 
-/* ── Le papier ─────────────────────────────────────────────────────────── */
 .rc-paper {
   position: relative;
   z-index: 1;
-  margin: -0.5rem 0.6rem 0;
-  padding: 1.9rem 1.4rem 2.4rem;
-  background:
-    /* Légère ombre portée par la fente, en haut du papier. */
-    linear-gradient(180deg, hsl(var(--ds-shadow-color) / 0.14), transparent 1.4rem),
-    var(--ds-paper);
+  margin-top: -0.4rem;
+  padding: 1.7rem 1.4rem 2.3rem;
+  background: var(--ds-paper);
   color: var(--ds-paper-ink);
   font-size: 0.8125rem;
   line-height: 1.55;
   transform: rotate(1.2deg);
-  /* L'ombre suit la découpe dentelée (un box-shadow serait coupé par le masque) */
-  filter: drop-shadow(0 1px 1px hsl(var(--ds-shadow-color) / 0.1)) drop-shadow(0 18px 22px hsl(var(--ds-shadow-color) / 0.18));
   /* Bord inférieur déchiré en dents de scie */
   -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 0.9rem 100%;
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 0.9rem 100%;
   /* Une seule animation sur la page : le reçu sort de la fente au chargement */
   animation: rc-print 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
-  transition: rotate var(--motion-slow) var(--ease-emphasized), translate var(--motion-slow) var(--ease-emphasized);
-}
-.dark .rc-paper {
-  filter: drop-shadow(0 1px 1px hsl(var(--ds-shadow-color) / 0.6)) drop-shadow(0 20px 28px hsl(var(--ds-shadow-color) / 0.7));
 }
 @keyframes rc-print {
   from { transform: translateY(-1.6rem) rotate(0deg); }
   to { transform: translateY(0) rotate(1.2deg); }
-}
-/* Survol : le ticket se redresse et se soulève, comme tiré de la fente. */
-@media (hover: hover) {
-  .rc:hover .rc-paper {
-    rotate: -1.2deg;
-    translate: 0 -0.25rem;
-  }
-}
-
-/* Monogramme d'en-tête du ticket. */
-.rc-logo {
-  display: block;
-  height: 2.1rem;
-  margin: 0 auto 0.7rem;
-  color: var(--ds-paper-ink);
 }
 .rc-head {
   margin: 0;
@@ -273,33 +115,13 @@
   mix-blend-mode: multiply;
   opacity: 0.92;
 }
-/* Code-barres de pied de ticket. */
-.rc-barcode {
-  display: block;
-  width: 78%;
-  height: 2rem;
-  margin: 1.1rem auto 0;
-  fill: var(--ds-paper-ink);
-  opacity: 0.85;
-}
 .rc-thanks {
-  margin: 0.8rem 0 0;
+  margin: 0.95rem 0 0;
   text-align: center;
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hm-accent::after,
-  .rc-led {
-    animation: none;
-  }
-  .rc:hover .rc-paper {
-    rotate: none;
-    translate: none;
-  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
