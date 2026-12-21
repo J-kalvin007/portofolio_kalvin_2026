@@ -15,6 +15,19 @@
  *    (`/projets#projet-…`), cible des liens de l'accueil et du sommaire.
  *
  * Le schéma d'architecture suit le billet dans les deux cas.
+ *
+ * @design Un billet de spectacle, dessiné avec la charte graphique :
+ *  - deux **encoches** de part et d'autre de la perforation, découpées en
+ *    masque CSS : c'est le fond de la page qui apparaît, dans les deux thèmes ;
+ *  - le **numéro** du projet en Bodoni Moda, posé sur la capture ;
+ *  - une **souche** jaune qui porte le numéro, le tampon, le monogramme en
+ *    filigrane et un **code-barres propre au projet** — calculé à partir de son
+ *    identifiant, donc identique à chaque rendu et différent d'un billet à
+ *    l'autre ;
+ *  - au survol, le billet se soulève, un reflet traverse le papier et la bande
+ *    irisée de la perforation s'allume (voir project.css).
+ * Tous ces ornements sont décoratifs (`aria-hidden`) : le titre, le texte et
+ * les liens portent seuls l'information.
  */
 
 import { useMessages, useTranslations } from 'next-intl';
@@ -25,7 +38,6 @@ import ArchitectureDiagram from '@/components/architecture/ArchitectureDiagram';
 import Arrow from '@/components/ui/Arrow';
 import TechIcon from '@/components/ui/TechIcon';
 import TicketGallery from './TicketGallery';
-import '@/components/ui/receipt.css';
 import './project.css';
 
 /** Propriétés d'un billet de projet. */
@@ -38,11 +50,45 @@ interface ProjectTicketProps {
   headingLevel?: 'h2' | 'h3' | 'h4';
 }
 
+/** Largeur du code-barres, en unités de son `viewBox`. */
+const BARCODE_WIDTH = 120;
+
+/**
+ * Barres du code-barres d'un projet, tirées de son identifiant.
+ *
+ * Un générateur pseudo-aléatoire semé par le texte (FNV-1a, puis xorshift) :
+ * le même projet produit toujours le même dessin, au serveur comme à chaque
+ * build — `Math.random()` changerait le billet à chaque déploiement. Les
+ * barres alternent trois épaisseurs et deux espacements, comme un vrai code.
+ */
+function barcodeBars(seed: string): { x: number; width: number }[] {
+  let state = 2166136261;
+  for (const char of seed) {
+    state = Math.imul(state ^ char.charCodeAt(0), 16777619) >>> 0;
+  }
+  const next = () => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return (state >>> 0) / 4294967296;
+  };
+
+  const bars: { x: number; width: number }[] = [];
+  let x = 0;
+  while (x < BARCODE_WIDTH) {
+    const width = 1 + Math.floor(next() * 3);
+    if (x + width > BARCODE_WIDTH) break;
+    bars.push({ x, width });
+    x += width + 1 + Math.floor(next() * 2);
+  }
+  return bars;
+}
+
 /**
  * Billet d'un projet, en deux parties côte à côte comme un vrai billet :
  * - le **corps** (`tk-main`) : galerie, méta, titre, descriptions, stack ;
  * - la **souche** (`tk-stub`) : numéro « Fiche n° 03/09 », tampon « En
- *   production », liens (site, code, détail).
+ *   production », code-barres, liens (site, code, détail).
  * Suivi du schéma d'architecture du projet.
  */
 export default function ProjectTicket({ project, variant = 'summary', headingLevel = 'h3' }: ProjectTicketProps) {
@@ -83,6 +129,10 @@ export default function ProjectTicket({ project, variant = 'summary', headingLev
   // les morceaux absents pour éviter un « · · » orphelin.
   const meta = [t(`categories.${project.category}`), domain, project.year].filter(Boolean).join(' · ');
 
+  // Code-barres et référence imprimée dessous : purement décoratifs.
+  const bars = barcodeBars(project.slug);
+  const reference = ['KT', project.year, padNumber(number)].filter(Boolean).join(' · ');
+
   return (
     // En variante complète, l'enveloppe porte l'ancre du projet (cible des
     // liens `/projets#projet-…`).
@@ -90,11 +140,20 @@ export default function ProjectTicket({ project, variant = 'summary', headingLev
       {/* <article> : contenu autonome, nommé par son titre. */}
       <article className={isFull ? 'tk tk--full' : 'tk'} aria-labelledby={headingId}>
         <div className="tk-main">
-          {/* Visuel : couverture seule (accueil) ou couverture + vignettes (fiche). */}
-          <TicketGallery title={project.title} cover={project.coverImage} images={project.images} variant={isFull ? 'full' : 'cover'} />
+          {/* Visuel : couverture seule (accueil) ou couverture + vignettes
+              (fiche). À l'accueil, le numéro du projet s'imprime sur la
+              capture, en Bodoni Moda — la police d'accent de la charte. */}
+          <div className="tk-visual">
+            <TicketGallery title={project.title} cover={project.coverImage} images={project.images} variant={isFull ? 'full' : 'cover'} />
+            {!isFull && (
+              <span className="tk-index" aria-hidden="true">
+                {padNumber(number)}
+              </span>
+            )}
+          </div>
 
           <div className="tk-body">
-            <p className="tk-meta">{meta}</p>
+            <p className="tk-meta kt-mark">{meta}</p>
             <Heading id={headingId} className="tk-title">{project.title}</Heading>
             <p className="tk-desc">{summary}</p>
             {showDetail && <p className="tk-detail">{detail}</p>}
@@ -110,52 +169,29 @@ export default function ProjectTicket({ project, variant = 'summary', headingLev
               </>
             )}
 
-            {/* Chaque technologie est précédée de son logo, comme dans le relevé
-                de compétences et sur les cartes de la page Projets. Le logo est
-                décoratif : le nom reste écrit juste à côté, et c'est lui que
-                lisent les technologies d'assistance.
-
-                Les points médians qui séparaient les noms disparaissent : le
-                logo joue désormais ce rôle, et cumuler les deux hachait la
-                ligne. Une technologie sans tracé n'affiche rien (`TechIcon`
-                rend `null`) — la liste reste alignée, sans trou. */}
-            {/* Fiche : étiquettes séparées. Accueil : une seule ligne de reçu
-                « Stack ……… logos + noms ». */}
-            {isFull ? (
-              <>
-                <p id={stackId} className="tk-label">{t('technologies')}</p>
-                <ul className="tk-tags" aria-labelledby={stackId}>
-                  {project.techStack.map((tech) => (
-                    <li key={tech}>
-                      <TechIcon name={tech} className="tk-tag-icon" />
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <dl className="rc-lines rc-lines--wrap tk-lines">
-                <div className="rc-line">
-                  <dt>{t('stack')}</dt>
-                  <dd>
-                    <ul className="tk-stack">
-                      {project.techStack.map((tech) => (
-                        <li key={tech}>
-                          <TechIcon name={tech} className="tk-stack-icon" />
-                          {tech}
-                        </li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              </dl>
-            )}
+            {/* Technologies : une pastille par technologie, précédée de son logo
+                (décoratif : le nom écrit à côté est ce que lisent les
+                technologies d'assistance). Une technologie sans tracé n'affiche
+                que son nom (`TechIcon` rend `null`). */}
+            <p id={stackId} className="tk-label">{t('technologies')}</p>
+            <ul className={isFull ? 'tk-tags' : 'tk-chips'} aria-labelledby={stackId}>
+              {project.techStack.map((tech) => (
+                <li key={tech}>
+                  <TechIcon name={tech} className="tk-tag-icon" />
+                  {tech}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        {/* Souche : numéro du billet et actions */}
+        {/* Souche : numéro du billet, tampon, code-barres et actions */}
         <div className="tk-stub">
-          <div className="grid justify-items-start gap-3">
+          {/* Bande irisée le long de la perforation, et monogramme en filigrane. */}
+          <span className="tk-foil" aria-hidden="true" />
+          <span className="tk-stub-mono kt-mono" aria-hidden="true" />
+
+          <div className="tk-stub-head">
             {/* « Fiche n° 03/09 ». */}
             <p className="tk-number">
               {t('ticket')}
@@ -167,10 +203,21 @@ export default function ProjectTicket({ project, variant = 'summary', headingLev
             {/* Tampon : le produit tourne réellement, à l'adresse indiquée dessous. */}
             {project.liveUrl && <p className="tk-status">{t('inProduction')}</p>}
           </div>
+
+          {/* Code-barres du billet (décor). */}
+          <div className="tk-barcode" aria-hidden="true">
+            <svg viewBox={`0 0 ${BARCODE_WIDTH} 30`} preserveAspectRatio="none" focusable="false">
+              {bars.map(({ x, width }) => (
+                <rect key={x} x={x} y="0" width={width} height="30" />
+              ))}
+            </svg>
+            <span>{reference}</span>
+          </div>
+
           {/* Liens externes (nouvel onglet, annoncé aux lecteurs d'écran). */}
           <div className="tk-links">
             {project.liveUrl && (
-              <a className="tk-link" href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+              <a className="tk-link tk-link--primary" href={project.liveUrl} target="_blank" rel="noopener noreferrer">
                 {t('liveSite')} <Arrow direction="up-right" />
                 <span className="sr-only"> {t('newTab')}</span>
               </a>

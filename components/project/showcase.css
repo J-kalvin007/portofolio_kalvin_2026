@@ -387,14 +387,12 @@
   gap: 0.6rem;
   padding: 0.3rem 0.4rem;
   border-radius: var(--radius-control);
-  border-left: 2px solid transparent;
   color: var(--ds-ink-soft);
   font-size: 0.875rem;
   text-decoration: none;
   transition:
     color var(--motion-fast) var(--ease-emphasized),
-    background-color var(--motion-fast) var(--ease-emphasized),
-    border-color var(--motion-fast) var(--ease-emphasized);
+    background-color var(--motion-fast) var(--ease-emphasized);
 }
 .pj-index-link:hover {
   background: var(--ds-surface-sunken);
@@ -404,8 +402,8 @@
   outline: 2px solid var(--ds-focus);
   outline-offset: 2px;
 }
+/* Projet affiché : texte plein et numéro bleu, sans barre latérale. */
 .pj-index-link[aria-current='true'] {
-  border-left-color: var(--ds-brand);
   color: var(--ds-ink);
   font-weight: 600;
 }
