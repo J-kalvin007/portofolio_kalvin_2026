@@ -482,6 +482,14 @@
   },
   "architecture": {
     "caption": "Architecture",
+    "legend": {
+      "actor": "Users",
+      "client": "Interface",
+      "service": "Service",
+      "data": "Data",
+      "external": "External service",
+      "flow": "Data flow"
+    },
     "summary": "{title} architecture",
     "components": "Components",
     "connections": "Connections",

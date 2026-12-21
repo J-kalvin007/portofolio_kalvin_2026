@@ -21,12 +21,61 @@ import { useTranslations } from 'next-intl';
 import type { Project } from '@/lib/data/projects';
 import { ARCHITECTURES } from '@/lib/data/architectures';
 import { DIMENSION_LINE_HEIGHT, layoutArchitecture, type PlacedNode } from '@/lib/architecture/layout';
+import Picto, { type PictoName } from '@/components/ui/Picto';
 import TechIcon from '@/components/ui/TechIcon';
 import ArchitectureFigure from './ArchitectureFigure';
 import './architecture.css';
 
-/** Rayon d'angle des boîtes, et des acteurs (forme de pastille). */
-const BOX_RADIUS = 6;
+/** Rayon d'angle des boîtes (les acteurs, eux, sont des pastilles). */
+const BOX_RADIUS = 10;
+
+/** Côté du pictogramme d'un composant, en unités du `viewBox`. */
+const PICTO_SIZE = 14;
+
+/** Rayon de la pastille qui porte le pictogramme, à cheval sur le bord supérieur. */
+const BADGE_RADIUS = 12;
+
+/**
+ * Pictogramme de la charte pour un composant, d'après son rôle (`label`).
+ * Un composant sans correspondance prend celui de sa famille (`kind`) ; les
+ * acteurs n'en ont pas : leur forme de pastille suffit à les reconnaître.
+ */
+const NODE_PICTOS: Partial<Record<string, PictoName>> = {
+  mobileApp: 'mobile',
+  fieldApp: 'mobile',
+  api: 'api',
+  restApi: 'api',
+  server: 'serveur',
+  reverseProxy: 'serveur',
+  hosting: 'serveur',
+  database: 'base-de-donnees',
+  localDb: 'base-de-donnees',
+  backupStorage: 'base-de-donnees',
+  payments: 'paiement',
+  mobileMoney: 'paiement',
+  onlinePayment: 'paiement',
+  subscriptions: 'paiement',
+  wallet: 'paiement',
+  asyncJobs: 'synchronisation',
+  dataPipeline: 'synchronisation',
+  realtime: 'synchronisation',
+  ticketControl: 'billet',
+  timesheets: 'recu',
+  timeClock: 'rendez-vous',
+  hoursCalc: 'recu',
+  barcodes: 'code',
+  orm: 'code',
+  searchEngines: 'web',
+};
+const KIND_PICTOS: Partial<Record<PlacedNode['kind'], PictoName>> = {
+  client: 'web',
+  service: 'serveur',
+  data: 'base-de-donnees',
+  external: 'web',
+};
+
+/** Familles de composants de la légende, dans l'ordre d'affichage. */
+const LEGEND_KINDS = ['client', 'service', 'data', 'external'] as const;
 
 /** Longueur maximale d'une ligne de la cote de stack, en caractères. */
 const STACK_LINE_MAX = 72;
@@ -102,11 +151,33 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
   return (
     // Enveloppe client : gère l'apparition et le survol (voir ArchitectureFigure).
     <ArchitectureFigure label={t('summary', { title: project.title })}>
-      {/* Légende : « Architecture · Nom du projet · Catégorie · Année ». */}
+      {/* Cartouche, comme celui d'un plan : « Architecture », le projet et sa
+          catégorie à gauche ; la légende des familles de composants à droite. */}
       <figcaption className="arch-caption">
-        <span>{t('caption')}</span>
-        <strong>{project.title}</strong>
-        <span>{[tCategories(project.category), project.year].filter(Boolean).join(' · ')}</span>
+        <span className="arch-caption-id">
+          <Picto name="architecture" className="arch-caption-picto" />
+          <span className="grid">
+            <span className="arch-caption-over kt-mark">{t('caption')}</span>
+            <span className="arch-caption-title">
+              <strong>{project.title}</strong>
+              <span>{[tCategories(project.category), project.year].filter(Boolean).join(' · ')}</span>
+            </span>
+          </span>
+        </span>
+        {/* Légende décorative : la version texte du schéma, plus bas, nomme
+            déjà chaque composant aux lecteurs d'écran. */}
+        <span className="arch-legend" aria-hidden="true">
+          {LEGEND_KINDS.map((kind) => (
+            <span key={kind} className="arch-legend-item" data-kind={kind}>
+              <i />
+              {t(`legend.${kind}`)}
+            </span>
+          ))}
+          <span className="arch-legend-item arch-legend-flow">
+            <i />
+            {t('legend.flow')}
+          </span>
+        </span>
       </figcaption>
 
       {/* Conteneur à défilement horizontal : sur un petit écran, le schéma
@@ -156,7 +227,11 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
                   l'animer de 0 à 1 (effet « dessiné à la main ») sans
                   connaître la longueur de chaque liaison. */}
               <path className="arch-line" d={edge.d} pathLength={1} markerEnd={`url(#${markerId})`} />
-              {/* Même tracé, en pointillés qui défilent : le « flux » de données. */}
+              {/* Même tracé, en impulsions qui défilent : le « flux » de données.
+                  Deux épaisseurs superposées — un halo large et pâle, un cœur
+                  fin et vif — font briller l'impulsion sans filtre SVG, qu'un
+                  téléphone devrait recalculer à chaque image. */}
+              <path className="arch-flow arch-flow--glow" d={edge.d} />
               <path className="arch-flow" d={edge.d} />
               {edge.label && (
                 <text className="arch-label" x={edge.labelX} y={edge.labelY}>
@@ -175,6 +250,9 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
             const padding = isActor ? 26 : 16;
             // Deuxième ligne : la technologie, ou « Service externe » à défaut.
             const caption = node.tech ?? (node.kind === 'external' ? t('external') : undefined);
+            // Pictogramme du coin supérieur droit (aucun pour un acteur).
+            const picto = isActor ? undefined : (NODE_PICTOS[node.label] ?? KIND_PICTOS[node.kind]);
+            const radius = isActor ? node.height / 2 : BOX_RADIUS;
 
             return (
               <g
@@ -184,21 +262,34 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
                 data-kind={node.kind}
                 style={{ '--i': node.order } as React.CSSProperties}
               >
+                {/* Socle : la même forme, décalée vers le bas — une ombre nette,
+                    sans flou (un filtre de flou coûterait cher pendant
+                    l'apparition animée des composants). */}
+                <rect className="arch-base" x={node.x} y={node.y + 4} width={node.width} height={node.height} rx={radius} />
                 <rect
                   className="arch-box"
                   x={node.x}
                   y={node.y}
                   width={node.width}
                   height={node.height}
-                  // Rayon = demi-hauteur : bords entièrement arrondis (pastille).
-                  rx={isActor ? node.height / 2 : BOX_RADIUS}
+                  // Rayon = demi-hauteur pour un acteur : bords entièrement arrondis (pastille).
+                  rx={radius}
                 />
-                {/* Stockage : deux filets en tête de boîte évoquent un registre. */}
-                {node.kind === 'data' && (
-                  <path
-                    className="arch-mark"
-                    d={`M ${node.x + node.width - 30} ${node.y + 14} H ${node.x + node.width - 14} M ${node.x + node.width - 30} ${node.y + 20} H ${node.x + node.width - 14}`}
-                  />
+                {/* Pictogramme de la charte, dans une pastille posée à cheval sur le
+                    bord supérieur : hors de la zone du texte, il ne peut gêner
+                    aucun libellé, quelle que soit sa longueur. */}
+                {picto && (
+                  <g className="arch-badge">
+                    <circle cx={node.x + node.width - 26} cy={node.y} r={BADGE_RADIUS} />
+                    <use
+                      className="arch-picto"
+                      href={`/brand/pictogrammes.svg#kt-${picto}`}
+                      x={node.x + node.width - 26 - PICTO_SIZE / 2}
+                      y={node.y - PICTO_SIZE / 2}
+                      width={PICTO_SIZE}
+                      height={PICTO_SIZE}
+                    />
+                  </g>
                 )}
                 {/* Nom du composant : plus haut s'il y a une 2e ligne sous lui,
                     centré verticalement sinon. */}

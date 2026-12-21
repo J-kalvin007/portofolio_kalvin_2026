@@ -7,6 +7,14 @@
  * le thème clair ou sombre sans règle supplémentaire. Toutes les écritures sont
  * en Poppins, comme le reste du site (`--font-sans`).
  *
+ * @design Un plan technique dessiné avec la charte graphique :
+ *  - un cadre aux arrondis du billet de projet, posé sur la surface du thème ;
+ *  - un papier millimétré qui s'estompe vers les bords (masque radial) ;
+ *  - un cartouche : marque carrée, titre, légende des familles de composants ;
+ *  - des composants différenciés par famille — contour, pictogramme de la
+ *    charte, socle d'ombre nette — et des liaisons fines parcourues par des
+ *    impulsions lumineuses (halo + cœur, sans filtre SVG).
+ *
  * Séquence d'apparition (état `data-reveal="play"`, posé par ArchitectureFigure) :
  *   1. les composants apparaissent, de gauche à droite (`--i` = ordre) ;
  *   2. les liaisons se dessinent depuis leur composant de départ ;
@@ -16,47 +24,155 @@
  */
 
 .arch {
-  --arch-bg: var(--ds-canvas);
+  --arch-bg: var(--ds-surface);
   --arch-grid: color-mix(in srgb, var(--ds-ink) 5%, transparent);
   --arch-grid-major: color-mix(in srgb, var(--ds-ink) 9%, transparent);
   --arch-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Couleurs des familles de composants, partagées par le dessin et la légende. */
+  --arch-client: var(--ds-ink-soft);
+  --arch-service: var(--ds-brand-text);
+  --arch-data: var(--ds-annotation);
+  --arch-external: var(--ds-ink-muted);
+  --arch-flow: var(--ds-brand);
 
+  position: relative;
+  isolation: isolate;
   margin: 0;
   border: 1px solid var(--ds-line);
-  border-radius: 10px;
+  border-radius: 1.1rem;
   overflow: hidden;
   color: var(--ds-ink);
   font-family: var(--font-sans);
   background-color: var(--arch-bg);
-  /* Papier millimétré : trame fine de 16 unités, trame forte de 96 */
+  box-shadow: var(--shadow-e1);
+}
+.dark .arch {
+  --arch-flow: var(--ds-brand);
+}
+/* Papier millimétré — trame fine de 16 unités, trame forte de 96 —, estompé
+   vers les bords : le regard va au centre du plan, là où sont les composants. */
+.arch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image:
     linear-gradient(var(--arch-grid-major) 1px, transparent 1px),
     linear-gradient(90deg, var(--arch-grid-major) 1px, transparent 1px),
     linear-gradient(var(--arch-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--arch-grid) 1px, transparent 1px);
   background-size: 96px 96px, 96px 96px, 16px 16px, 16px 16px;
+  -webkit-mask: radial-gradient(130% 90% at 50% 45%, #000 45%, transparent 100%);
+  mask: radial-gradient(130% 90% at 50% 45%, #000 45%, transparent 100%);
 }
 
-/* ── Cartouche de légende ── */
+/* ── Cartouche ─────────────────────────────────────────────────────────── */
 .arch-caption {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 4px 18px;
-  padding: 10px 16px;
+  gap: 0.75rem 1.5rem;
+  padding: 0.85rem 1.1rem;
   border-bottom: 1px solid var(--ds-line);
-  background: color-mix(in srgb, var(--ds-canvas) 86%, transparent);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: 0.08em;
+  background: color-mix(in srgb, var(--arch-bg) 90%, transparent);
+}
+.arch-caption-id {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.arch-caption-picto {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.45rem;
+  border-radius: 0.65rem;
+  background: var(--ds-brand-soft);
+  color: var(--ds-brand-text);
+}
+.arch-caption-over {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ds-ink-muted);
 }
-.arch-caption strong {
+.arch-caption-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  font-size: 0.75rem;
+  color: var(--ds-ink-muted);
+}
+.arch-caption-title strong {
   color: var(--ds-ink);
+  font-size: 0.9375rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: -0.01em;
+}
+
+/* Légende : une pastille par famille, au contour de sa famille. */
+.arch-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.arch-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem 0.25rem 0.45rem;
+  border: 1px solid var(--ds-line);
+  border-radius: 999px;
+  background: var(--arch-bg);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--ds-ink-soft);
+  white-space: nowrap;
+}
+.arch-legend-item i {
+  width: 0.7rem;
+  height: 0.55rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.2rem;
+}
+.arch-legend-item[data-kind='client'] i { color: var(--arch-client); }
+.arch-legend-item[data-kind='service'] i { color: var(--arch-service); }
+.arch-legend-item[data-kind='data'] i { color: var(--arch-data); }
+.arch-legend-item[data-kind='external'] i {
+  color: var(--arch-external);
+  border-style: dashed;
+}
+/* Flux : un point qui glisse le long d'un trait, comme sur le schéma. */
+.arch-legend-flow i {
+  position: relative;
+  width: 1.3rem;
+  height: 2px;
+  border: 0;
+  border-radius: 1px;
+  background: var(--ds-line-strong);
+}
+.arch-legend-flow i::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--arch-flow);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--arch-flow) 22%, transparent);
+  translate: 0 -50%;
+  animation: arch-legend-flow 1.8s var(--arch-ease) infinite;
+}
+@keyframes arch-legend-flow {
+  from { left: 0; opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  to { left: calc(100% - 0.4rem); opacity: 0; }
 }
 
 /* ── Zone de dessin : défile horizontalement sur petit écran ── */
@@ -85,46 +201,89 @@
   width: 100%;
   min-width: 660px;
   height: auto;
-  color: var(--ds-ink-soft); /* couleur des pointes de flèche (marker) */
+  color: var(--ds-line-strong); /* couleur des pointes de flèche (marker) */
   font-family: var(--font-sans);
 }
 
 /* ── Zones d'exécution ── */
 .arch-zone rect {
-  fill: none;
-  stroke: var(--ds-line-strong);
+  fill: color-mix(in srgb, var(--ds-brand) 3.5%, transparent);
+  stroke: color-mix(in srgb, var(--ds-brand-text) 45%, transparent);
   stroke-width: 1;
-  stroke-dasharray: 3 4;
+  stroke-dasharray: 4 5;
 }
 .arch-zone text {
-  fill: var(--ds-ink-muted);
+  fill: var(--ds-brand-text);
   font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
 }
 
 /* ── Composants ── */
+.arch-base {
+  fill: color-mix(in srgb, var(--ds-ink) 7%, transparent);
+}
+.dark .arch-base {
+  fill: rgb(0 0 0 / 0.45);
+}
+.arch-node[data-kind='external'] .arch-base,
+.arch-node[data-kind='actor'] .arch-base {
+  display: none;
+}
 .arch-box {
   fill: var(--ds-surface);
-  stroke: var(--ds-ink);
-  stroke-width: 1.5;
+  stroke: var(--arch-client);
+  stroke-width: 1.25;
   pointer-events: all;
+  transition: stroke var(--motion-base) var(--arch-ease), fill var(--motion-base) var(--arch-ease);
+}
+.dark .arch-box {
+  fill: color-mix(in srgb, var(--ds-surface) 70%, var(--ds-ink) 4%);
+}
+.arch-node[data-kind='service'] .arch-box {
+  stroke: var(--arch-service);
+  stroke-width: 1.6;
+  fill: color-mix(in srgb, var(--ds-brand) 4%, var(--ds-surface));
+}
+.arch-node[data-kind='data'] .arch-box {
+  stroke: var(--arch-data);
+  stroke-width: 1.6;
+  fill: color-mix(in srgb, var(--ds-stub) 9%, var(--ds-surface));
 }
 .arch-node[data-kind='actor'] .arch-box,
 .arch-node[data-kind='external'] .arch-box {
   fill: color-mix(in srgb, var(--ds-surface) 55%, transparent);
+  stroke: var(--arch-external);
 }
 .arch-node[data-kind='external'] .arch-box {
   stroke-dasharray: 6 5;
 }
-.arch-node[data-kind='service'] .arch-box {
-  stroke: var(--ds-brand-text);
+
+/* Pastille du pictogramme : la surface du thème, cerclée de la couleur de la
+   famille du composant. */
+.arch-badge circle {
+  fill: var(--ds-surface);
+  stroke: var(--arch-client);
+  stroke-width: 1.25;
 }
-.arch-mark {
+.arch-node[data-kind='service'] .arch-badge circle { stroke: var(--arch-service); }
+.arch-node[data-kind='data'] .arch-badge circle { stroke: var(--arch-data); }
+.arch-node[data-kind='external'] .arch-badge circle {
+  stroke: var(--arch-external);
+  stroke-dasharray: 3 3;
+}
+.arch-picto {
   fill: none;
-  stroke: var(--ds-ink-muted);
-  stroke-width: 1.5;
+  stroke: var(--arch-client);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
 }
+.arch-node[data-kind='service'] .arch-picto { stroke: var(--arch-service); }
+.arch-node[data-kind='data'] .arch-picto { stroke: var(--arch-data); }
+.arch-node[data-kind='external'] .arch-picto { stroke: var(--arch-external); }
+
 .arch-title {
   fill: var(--ds-ink);
   font-size: 13.5px;
@@ -134,33 +293,41 @@
 .arch-tech {
   fill: var(--ds-ink-muted);
   font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: 0.07em;
 }
 
 /* ── Liaisons ── */
 .arch-line {
   fill: none;
-  stroke: var(--ds-ink-soft);
-  stroke-width: 1.4;
+  stroke: var(--ds-line-strong);
+  stroke-width: 1.25;
 }
+/* Impulsions : un cœur vif et un halo large, sur le même tracé. */
 .arch-flow {
   fill: none;
-  stroke: var(--ds-brand);
-  stroke-width: 3;
+  stroke: var(--arch-flow);
+  stroke-width: 2.5;
   stroke-linecap: round;
-  stroke-dasharray: 2 14;
-  animation: arch-flow 2.6s linear infinite;
+  stroke-dasharray: 6 58;
+  animation: arch-flow 2.4s linear infinite;
+}
+.arch-flow--glow {
+  stroke-width: 9;
+  stroke-opacity: 0.16;
+}
+.dark .arch-flow--glow {
+  stroke-opacity: 0.24;
 }
 .arch-label {
-  fill: var(--ds-ink-muted);
+  fill: var(--ds-ink-soft);
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.02em;
   /* Halo de la couleur du fond : le texte reste lisible là où il croise un trait */
   paint-order: stroke;
   stroke: var(--arch-bg);
-  stroke-width: 5px;
+  stroke-width: 6px;
   stroke-linejoin: round;
 }
 
@@ -188,7 +355,7 @@
      sorte que leurs plaques de fond se touchent. Un écart, même de quelques
      pixels, laisserait le trait de cote réapparaître entre deux technologies —
      l'œil y lirait des tirets, alors qu'il s'agit du trait qui passe derrière.
-     Le texte SVET d'origine obtenait le même résultat avec un halo continu. */
+     Le texte SVG d'origine obtenait le même résultat avec un halo continu. */
   gap: 0;
   margin: 0;
   padding: 0;
@@ -247,7 +414,7 @@
 .arch-node {
   transform-box: fill-box;
   transform-origin: center;
-  transition: opacity 220ms ease;
+  transition: opacity 220ms ease, translate var(--motion-base) var(--arch-ease);
 }
 .arch-edge {
   transition: opacity 220ms ease;
@@ -292,21 +459,35 @@
 .arch[data-reveal='play'] .arch-flow {
   animation:
     arch-fade-in 500ms ease calc(1300ms + var(--i) * 130ms) backwards,
-    arch-flow 2.6s linear calc(1300ms + var(--i) * 130ms) infinite;
+    arch-flow 2.4s linear calc(1300ms + var(--i) * 130ms) infinite;
 }
 
 /* Hors écran : les flux s'arrêtent (aucun calcul de rendu inutile) */
-.arch:not([data-visible]) .arch-flow {
+.arch:not([data-visible]) .arch-flow,
+.arch:not([data-visible]) .arch-legend-flow i::after {
   animation-play-state: paused;
 }
 
-/* ── Survol d'un composant : ses liaisons ressortent, le reste s'estompe ── */
+/* ── Survol d'un composant : il se soulève, ses liaisons s'allument, le
+   reste s'estompe ── */
 .arch[data-focus] .arch-node:not(.is-related),
 .arch[data-focus] .arch-edge:not(.is-related) {
-  opacity: 0.22;
+  opacity: 0.2;
 }
 .arch[data-focus] .arch-edge.is-related .arch-line {
   stroke: var(--ds-brand-text);
+  stroke-width: 1.6;
+}
+.arch[data-focus] .arch-edge.is-related .arch-flow--glow {
+  stroke-opacity: 0.3;
+}
+@media (hover: hover) {
+  .arch-node:hover {
+    translate: 0 -2px;
+  }
+  .arch-node:hover .arch-box {
+    stroke: var(--ds-brand-text);
+  }
 }
 
 /* ── Mouvement réduit : schéma complet et immobile ── */
@@ -326,15 +507,24 @@
   .arch .arch-flow {
     display: none;
   }
+  .arch-legend-flow i::after {
+    animation: none;
+    left: calc(50% - 0.2rem);
+  }
+  .arch-node:hover {
+    translate: none;
+  }
 }
 
 /* ── Contrastes forcés (Windows) : couleurs système ── */
 @media (forced-colors: active) {
-  .arch-box, .arch-line, .arch-zone rect, .arch-dim path { stroke: CanvasText; }
+  .arch-box, .arch-line, .arch-zone rect, .arch-dim path, .arch-picto, .arch-badge circle { stroke: CanvasText; }
+  .arch-zone rect, .arch-base { fill: none; }
   .arch-title, .arch-tech, .arch-label, .arch-zone text { fill: CanvasText; stroke: Canvas; }
-  /* La cote de stack est composee en HTML : elle prend les couleurs du systeme
-     par la propriete `color`, et sa plaque de fond celle du fond. */
+  /* La cote de stack est composée en HTML : elle prend les couleurs du système
+     par la propriété `color`, et sa plaque de fond celle du fond. */
   .arch-stack { color: CanvasText; }
   .arch-stack li { background: Canvas; }
   .arch-flow { display: none; }
+  .arch::before { display: none; }
 }
