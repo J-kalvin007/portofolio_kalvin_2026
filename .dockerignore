@@ -13,3 +13,6 @@ README.md
 # elle ne doit pas servir à pré-rendre les pages de l'image, qui partirait avec
 # des réglages que le serveur de production ne connaît pas.
 .data
+# Charte graphique : livret, logos, motifs et polices de la marque (7 Mo).
+# Documents de conception, jamais lus par le build ni servis par le site.
+charte_graphique

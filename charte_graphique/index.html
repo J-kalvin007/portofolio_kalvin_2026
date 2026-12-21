@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charte graphique Kalvin Takoudjou</title>
+<meta name="claude:search" content="Charte graphique complète d'un portfolio d'ingénieur logiciel, présentée en treize planches au format A4 : logo monogramme TK, variantes, règles d'usage, couleurs, typographies, icônes, pictogrammes, sceau, tampons, motif filigrane, signes graphiques, système d'interface, applications et fiche technique. Mise en page sobre en encre, papier et bleu tampon, à la manière d'un guide de marque d'entreprise.">
+<style>
+@font-face{font-family:Poppins;font-weight:300;font-display:swap;src:url("Polices/Poppins-300.woff2") format("woff2")}
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url("Polices/Poppins-400.woff2") format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url("Polices/Poppins-500.woff2") format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url("Polices/Poppins-600.woff2") format("woff2")}
+@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url("Polices/Poppins-700.woff2") format("woff2")}
+@font-face{font-family:Poppins;font-weight:800;font-display:swap;src:url("Polices/Poppins-800.woff2") format("woff2")}
+@font-face{font-family:Poppins;font-style:italic;font-weight:400;font-display:swap;src:url("Polices/Poppins-400-Italic.woff2") format("woff2")}
+@font-face{font-family:"Bodoni Moda";font-weight:400 700;font-display:swap;src:url("Polices/BodoniModa-Variable.woff2") format("woff2")}
+@font-face{font-family:"Bodoni Moda";font-style:italic;font-weight:400 700;font-display:swap;src:url("Polices/BodoniModa-Italic-Variable.woff2") format("woff2")}
+:root{color-scheme:light dark;
+  --ink:#11161d;--paper:#fbfbf8;--canvas:#eef0ef;--blue:#1f3bcc;--stub:#f0d861;
+  --slate:#3a424d;--graphite:#5a636e;--line:#c9ced4;--night:#0e1115;--surface:#161a1f;--nblue:#8398ff;
+  --ok:#15803d;--no:#b91c1c;
+  --desk:light-dark(#e4e7e6,#0a0c0f);--deskInk:light-dark(#3a424d,#bcc3cb);
+  --serif:'Bodoni Moda',Georgia,'Times New Roman',serif;--sans:Poppins,Arial,Helvetica,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--desk);color:var(--deskInk);font:15px/1.5 var(--sans);overflow-x:clip}
+img{max-width:100%;display:block}
+p,h1,h2,h3{margin:0}
+
+/* ── Bureau : la barre de sommaire et les planches ─────────────────────── */
+.top{padding:28px max(4vw,16px) 8px;max-width:1240px;margin:auto}
+.top h1{font:500 clamp(26px,4vw,40px)/1.05 var(--serif);color:light-dark(var(--ink),#e7eaed)}
+.top p{margin-top:6px;max-width:62ch}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:14px 0 6px}
+.scroll a{flex:none;padding:9px 13px;border-radius:10px;background:light-dark(#fff,#161a1f);color:inherit;text-decoration:none;font-size:13px;border:1px solid light-dark(#c9ced4,#2a3038)}
+.scroll a:hover,.scroll a:focus-visible{border-color:var(--blue);outline:none}
+.desk{display:flex;flex-direction:column;align-items:center;gap:40px;padding:24px max(4vw,16px) 64px}
+.bd{width:min(794px,100%)}
+.bd>h2{font:500 13px/1 var(--sans);margin:0 0 10px;color:var(--deskInk)}
+.fr{position:relative;width:100%;aspect-ratio:794/1123;overflow:hidden;box-shadow:0 1px 3px rgb(0 0 0/.12),0 18px 40px -18px rgb(0 0 0/.35)}
+.sc{width:794px;height:1123px;transform-origin:0 0;transform:scale(var(--s,1))}
+
+/* ── La planche A4 ─────────────────────────────────────────────────────── */
+.pg{position:relative;width:794px;height:1123px;overflow:hidden;background:#fff;color:var(--ink);font-family:var(--sans);padding:112px 72px 96px;font-size:13px;line-height:1.55}
+.hd{position:absolute;left:72px;right:72px;top:40px;display:flex;justify-content:space-between;align-items:center}
+.hd img{height:30px;width:auto}
+.hd span,.lbl{font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--graphite)}
+.ft{position:absolute;left:72px;right:72px;bottom:40px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--graphite)}
+.perf{display:inline-block;width:64px;height:4px;background:repeating-linear-gradient(90deg,var(--blue) 0 4px,transparent 4px 8px)}
+.pg h2{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0 0 8px;display:flex;align-items:center;gap:14px}
+.pg h2::before{content:"";width:9px;height:9px;background:var(--blue);flex:none}
+.pg h3{font-size:15.5px;font-weight:600;margin:0 0 12px;color:var(--ink)}
+.lead{font-size:13.5px;color:var(--slate);max-width:600px;margin-bottom:24px}
+.mut{color:var(--graphite)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.box{background:var(--canvas);padding:16px 20px}
+.note{background:var(--canvas);padding:14px 20px;font-size:12.5px;display:flex;gap:16px}
+.note::before{content:"";width:4px;flex:none;background:var(--ink)}
+.cap{margin-top:8px;font-size:12px;line-height:1.5}
+.cap b{font-weight:600}
+.ok{color:var(--ok);font-weight:600}.no{color:var(--no);font-weight:600}
+.tile{height:120px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pg .sp{margin-top:28px}
+
+/* ── Signes de la marque ───────────────────────────────────────────────── */
+.stamp{display:inline-block;padding:5px 8px 4px 11px;border:3px double var(--blue);border-radius:5px;color:var(--blue);font-weight:800;font-size:12px;letter-spacing:.22em;text-transform:uppercase;rotate:-7deg}
+.teeth{-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
+.teethUp{-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
+.rl{display:flex;align-items:baseline;gap:6px;font-size:11.5px}
+.rl dt{flex:1;display:flex;gap:6px;align-items:baseline;font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--graphite);white-space:nowrap}
+.rl dt::after{content:"";flex:1;border-bottom:1px dotted #b8bec5;translate:0 -3px}
+.rl dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+dl{margin:0}
+.grain{background-color:var(--canvas);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Crect width='2' height='2' fill='%2311161d' fill-opacity='0.22'/%3E%3C/svg%3E")}
+.fili{background-image:url("Motifs/motif_filigrane_tuile_encre.svg");background-size:100px 124px}
+.lg{flex:none;display:inline-flex;gap:8px;align-items:stretch;text-align:start}
+.lg i{width:3px;background:repeating-linear-gradient(to bottom,var(--blue) 0 3px,transparent 3px 6px)}
+.lg span{display:grid;gap:2px}
+.lg small{font-size:8.5px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--graphite);line-height:1}
+.lg strong{font-size:16px;font-weight:700;letter-spacing:-.015em;line-height:.95}
+
+@media(max-width:600px){.top p{font-size:14px}}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}.top,.bd>h2{display:none}.desk{display:block;padding:0}.bd{width:794px}
+.fr{width:794px;height:1122px;aspect-ratio:auto;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.sc{transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Charte graphique Kalvin Takoudjou</h1>
+  <p>Guide d'utilisation de la marque personnelle du portfolio : treize planches A4, du logo aux applications. Version 1.0, décembre 2026.</p>
+  <nav class="scroll" aria-label="Planches">
+    <a href="#couverture">01 Couverture</a><a href="#esprit">02 Esprit</a><a href="#logo">03 Logo</a><a href="#variantes">04 Variantes</a><a href="#regles">05 Règles</a><a href="#couleurs">06 Couleurs</a><a href="#typographie">07 Typographie</a><a href="#icone">08 Icône</a><a href="#pictogrammes">09 Pictogrammes</a><a href="#motif">10 Motif et signes</a><a href="#interface">11 Interface</a><a href="#applications">12 Applications</a><a href="#fiche">13 Fiche technique</a>
+  </nav>
+</header>
+
+<main class="desk">
+
+<!-- ═════════ 01 · COUVERTURE ═════════ -->
+<section class="bd" id="couverture"><h2>01 · Couverture</h2><div class="fr"><div class="sc">
+<div class="pg" style="padding:0">
+  <div style="position:absolute;left:72px;top:72px;display:flex;align-items:center;gap:14px">
+    <span class="perf" style="width:96px;height:6px;background:repeating-linear-gradient(90deg,var(--blue) 0 6px,transparent 6px 11px)"></span>
+  </div>
+  <p class="lbl" style="position:absolute;left:72px;top:96px;color:var(--ink)">Identité visuelle</p>
+  <p class="lbl" style="position:absolute;right:72px;top:96px">Ingénieur logiciel</p>
+  <div style="position:absolute;left:0;right:0;top:200px;display:flex;justify-content:center">
+    <img src="Logos/svg/kalvin_vertical_encre.svg" alt="Logo Kalvin Takoudjou" style="width:440px">
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:450px;background:var(--ink);color:#fff;padding:80px 72px 72px">
+    <div class="teethUp" style="position:absolute;left:0;right:0;top:-9px;height:10px;background:var(--ink)"></div>
+    <img src="Motifs/motif_filigrane_blanc.svg" alt="" style="position:absolute;right:-120px;top:0;width:620px;max-width:none;opacity:.06">
+    <p class="lbl" style="color:rgb(255 255 255/.7);margin-bottom:10px;position:relative">Guide d'utilisation de la marque</p>
+    <h1 style="position:relative;font:400 78px/1.02 var(--serif);letter-spacing:-.01em">Charte<br>graphique</h1>
+    <p style="position:relative;margin-top:28px;max-width:470px;font-size:15px;font-weight:300;line-height:1.6;color:rgb(255 255 255/.86)">Logo, couleurs, typographies, signes et motif : les règles qui donnent au portfolio de Kalvin Takoudjou une image juste, sobre et reconnaissable, sur l'écran comme sur le papier.</p>
+    <div style="position:absolute;left:72px;right:72px;bottom:44px;display:flex;justify-content:space-between;font-size:12px;color:rgb(255 255 255/.75)">
+      <span>Version 1.0 — décembre 2026</span><span>kalvin.dealandconsulting.com</span>
+    </div>
+  </div>
+</div>
+</div></div></section>
+
+<!-- ═════════ 02 · SOMMAIRE & ESPRIT ═════════ -->
+<section class="bd" id="esprit"><h2>02 · Sommaire et esprit de marque</h2><div class="fr"><div class="sc">
+<div class="pg">
+  <div class="hd"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Kalvin Takoudjou"><span>Charte graphique</span></div>
+  <h2>Sommaire</h2>
+  <div id="toc" class="g2" style="column-gap:40px;row-gap:9px;font-size:14px;margin:18px 0 38px"></div>
+
+  <h2>L'esprit de la marque</h2>
+  <p style="font:400 31px/1.2 var(--serif);margin:14px 0 18px;max-width:600px">Du besoin métier au logiciel en production, d'une seule main.</p>
+  <p style="max-width:610px;margin-bottom:12px;font-size:13.5px">Le monogramme lie les deux initiales : le bras du K naît du fût du T. C'est l'image du métier de Kalvin, qui tient un projet de bout en bout, de l'analyse à la mise en ligne, sans rupture entre les étapes.</p>
+  <p style="max-width:610px;margin-bottom:28px;font-size:13.5px;color:var(--slate)">Le second fil est le <b>reçu</b>. Les logiciels qu'il construit émettent des tickets, des billets et des factures ; le portfolio reprend cet objet. Un reçu est une preuve : il dit ce qui a été livré, quand et par qui. La marque parle donc peu et montre des faits.</p>
+
+  <div class="g4">
+    <div style="border-top:5px solid var(--ink);background:var(--canvas);padding:14px 14px 16px"><p style="font-weight:600;font-size:14px;margin-bottom:6px">Rigueur</p><p style="font-size:12px;color:var(--slate)">Comprendre le fonctionnement réel avant d'écrire le code.</p></div>
+    <div style="border-top:5px solid var(--blue);background:var(--canvas);padding:14px 14px 16px"><p style="font-weight:600;font-size:14px;margin-bottom:6px">Clarté</p><p style="font-size:12px;color:var(--slate)">Un système dont les parties se lisent et se relient.</p></div>
+    <div style="border-top:5px solid var(--stub);background:var(--canvas);padding:14px 14px 16px"><p style="font-weight:600;font-size:14px;margin-bottom:6px">Livraison</p><p style="font-size:12px;color:var(--slate)">Aller jusqu'à la production, pas seulement jusqu'à la démo.</p></div>
+    <div style="border-top:5px solid var(--graphite);background:var(--canvas);padding:14px 14px 16px"><p style="font-weight:600;font-size:14px;margin-bottom:6px">Transmission</p><p style="font-size:12px;color:var(--slate)">Documenter pour qu'une équipe reprenne sans deviner.</p></div>
+  </div>
+
+  <div class="note sp"><p><b>Ton de la marque.</b> Factuel, précis, chaleureux sans familiarité. Des verbes d'action et des preuves (projets, technologies, dates) plutôt que des superlatifs. On écrit « j'ai construit », jamais « passionné par l'innovation ».</p></div>
+  <div class="ft"><span class="perf"></span><span>Kalvin Takoudjou — Charte graphique · 02</span></div>
+</div>
+</div></div></section>
+
+<!-- ═════════ 03 · LE LOGO ═════════ -->
+<section class="bd" id="logo"><h2>03 · Le logo</h2><div class="fr"><div class="sc">
+<div class="pg">
+  <div class="hd"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Kalvin Takoudjou"><span>Charte graphique</span></div>
+  <h2>Le logo</h2>
+  <p class="lead">Le logo officiel associe le monogramme, un filet vertical et le logotype. Il s'emploie toujours tel quel, à partir des fichiers fournis dans le dossier « Logos ».</p>
+  <div style="background:var(--canvas);padding:56px 48px;display:flex;justify-content:center"><img src="Logos/svg/kalvin_horizontal_encre.svg" alt="Logo horizontal" style="width:520px"></div>
+  <div class="g3" style="margin-top:16px">
+    <div style="border-top:2px solid var(--ink);padding-top:10px"><p style="font-weight:600;margin-bottom:4px">1 · Le monogramme</p><p class="mut" style="font-size:12px">Un T à drapeau et un K dont le bras part du fût du T. Dessin à forts contrastes, de la famille des didones.</p></div>
+    <div style="border-top:2px solid var(--ink);padding-top:10px"><p style="font-weight:600;margin-bottom:4px">2 · Le filet</p><p class="mut" style="font-size:12px">Un trait fin, de la hauteur du monogramme, qui sépare la signature du nom.</p></div>
+    <div style="border-top:2px solid var(--ink);padding-top:10px"><p style="font-weight:600;margin-bottom:4px">3 · Le logotype</p><p class="mut" style="font-size:12px">« Kalvin Takoudjou » dans un lettrage propre à la marque, de même dessin que le monogramme.</p></div>
+  </div>
+
+  <h3 class="sp">Zone de protection</h3>
+  <div style="display:flex;gap:30px;align-items:center">
+    <div style="position:relative;border:1px dashed var(--blue);padding:30px;flex:none">
+      <div style="outline:1px solid #c9cfe6"><img src="Logos/svg/kalvin_horizontal_encre.svg" alt="Logo et sa zone de protection" style="width:270px"></div>
+      <span style="position:absolute;left:11px;top:7px;font-size:12px;font-weight:600;color:var(--blue)">x</span>
+      <span style="position:absolute;right:11px;bottom:5px;font-size:12px;font-weight:600;color:var(--blue)">x</span>
+    </div>
+    <p style="font-size:13px;color:var(--slate)">Autour du logo, gardez un espace libre égal à <b>x</b> : la hauteur du drapeau du T, mesurée du haut du drapeau à la barre. Aucun texte, image ou bord de page n'y entre. Pour le monogramme seul, la même règle s'applique.</p>
+  </div>
+
+  <h3 class="sp">Tailles minimales</h3>
+  <div class="g3">
+    <div class="box" style="display:flex;gap:12px;align-items:center"><img src="Logos/svg/kalvin_horizontal_encre.svg" alt="" style="width:112px"><p style="font-size:12px">Horizontal<br><b>35 mm</b> imprimé<br><b>140 px</b> écran</p></div>
+    <div class="box" style="display:flex;gap:12px;align-items:center"><img src="Logos/svg/kalvin_vertical_encre.svg" alt="" style="width:70px"><p style="font-size:12px">Vertical<br><b>22 mm</b> imprimé<br><b>88 px</b> écran</p></div>
+    <div class="box" style="display:flex;gap:12px;align-items:center"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="" style="width:30px"><p style="font-size:12px">Monogramme<br><b>8 mm</b> imprimé<br><b>24 px</b> écran</p></div>
+  </div>
+  <div class="ft"><span class="perf"></span><span>Kalvin Takoudjou — Charte graphique · 03</span></div>
+</div>
+</div></div></section>
+
+<!-- ═════════ 04 · VARIANTES ═════════ -->
+<section class="bd" id="variantes"><h2>04 · Variantes</h2><div class="fr"><div class="sc">
+<div class="pg">
+  <div class="hd"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Kalvin Takoudjou"><span>Charte graphique</span></div>
+  <h2>Variantes</h2>
+  <p class="lead" style="margin-bottom:16px">Chaque variante répond à un format et à un fond. Ordre de préférence : encre sur papier, puis blanc sur encre ; le bleu tampon reste une exception sur fond clair.</p>
+
+  <h3>Version horizontale</h3>
+  <div class="g2">
+    <div><div class="tile" style="height:120px;border:1px solid #e3e5ea"><img src="Logos/svg/kalvin_horizontal_encre.svg" alt="Horizontal encre" style="width:250px"></div><p class="cap"><b>Encre sur papier</b> — la référence. Site, en-têtes, signatures.</p></div>
+    <div><div class="tile" style="height:120px;background:var(--ink)"><img src="Logos/svg/kalvin_horizontal_negatif.svg" alt="Horizontal blanc" style="width:250px"></div><p class="cap"><b>Blanc sur encre</b> — fonds sombres, mode sombre, vidéo.</p></div>
+  </div>
+  <div style="display:flex;gap:20px;align-items:center;margin-top:12px;border:1px solid #e3e5ea;padding:12px 20px"><img src="Logos/svg/kalvin_signature_encre.svg" alt="Signature" style="width:250px;flex:none"><p style="font-size:12px"><b>Signature</b> — le logo horizontal suivi du descripteur « Ingénieur logiciel · full-stack et mobile ». CV, propositions, supports où le métier doit se lire.</p></div>
+
+  <h3 class="sp">Version verticale</h3>
+  <div class="g3">
+    <div><div class="tile" style="height:122px;border:1px solid #e3e5ea"><img src="Logos/svg/kalvin_vertical_encre.svg" alt="Vertical encre" style="width:150px"></div><p class="cap"><b>Encre</b> — formats carrés ou hauts : couverture, affiche, CV.</p></div>
+    <div><div class="tile" style="height:122px;background:var(--ink)"><img src="Logos/svg/kalvin_vertical_negatif.svg" alt="Vertical blanc" style="width:150px"></div><p class="cap"><b>Blanc</b> — même usage, sur fond encre.</p></div>
+    <div><div class="tile" style="height:122px;border:1px solid #e3e5ea"><img src="Logos/svg/kalvin_vertical_bleu.svg" alt="Vertical bleu" style="width:150px"></div><p class="cap"><b>Bleu tampon</b> — rare : une page de garde, une invitation.</p></div>
+  </div>
+
+  <h3 class="sp">Formes réduites</h3>
+  <div class="g3">
+    <div><div class="tile" style="height:112px;background:var(--canvas)"><img src="Logos/svg/kalvin_empile_encre.svg" alt="Logo empilé" style="width:70px"></div><p class="cap"><b>Empilé</b> — colonnes étroites, carte de visite verticale.</p></div>
+    <div><div class="tile" style="height:112px;border:1px solid #e3e5ea"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Monogramme" style="width:66px"></div><p class="cap"><b>Monogramme</b> — quand le nom est déjà lu ou illisible.</p></div>
+    <div><div class="tile" style="height:112px;background:var(--canvas)"><img src="Logos/svg/kalvin_pastille_encre.svg" alt="Pastille" style="width:84px"></div><p class="cap"><b>Pastille</b> — avatar, favicon, sceau.</p></div>
+  </div>
+
+  <div class="note" style="margin-top:16px"><p><b>Quelle version choisir ?</b> Horizontale dès que la largeur le permet, verticale pour un format haut ou carré, monogramme ou pastille sous 140 px.</p></div>
+  <div class="ft"><span class="perf"></span><span>Kalvin Takoudjou — Charte graphique · 04</span></div>
+</div>
+</div></div></section>
+
+<!-- ═════════ 05 · RÈGLES D'USAGE ═════════ -->
+<section class="bd" id="regles"><h2>05 · Règles d'usage</h2><div class="fr"><div class="sc">
+<div class="pg">
+  <div class="hd"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Kalvin Takoudjou"><span>Charte graphique</span></div>
+  <h2>Règles d'usage</h2>
+  <p class="lead">Le logo reste lisible et identique à l'original. C'est le fond qui décide de la version.</p>
+  <h3>Fonds autorisés</h3>
+  <div class="g4" id="allowed"></div>
+  <h3 class="sp" style="color:var(--no)">À ne pas faire</h3>
+  <div class="g3" id="donts"></div>
+  <div class="note sp"><p>Ne redessinez pas le logo, ne recomposez pas ses éléments et ne recréez pas le nom avec Poppins ou Bodoni Moda. Utilisez uniquement les fichiers du dossier « Logos ». Sur une photographie, posez le logo dans une zone calme, ou sur un aplat.</p></div>
+  <div class="ft"><span class="perf"></span><span>Kalvin Takoudjou — Charte graphique · 05</span></div>
+</div>
+</div></div></section>
+
+<!-- ═════════ 06 · COULEURS ═════════ -->
+<section class="bd" id="couleurs"><h2>06 · Couleurs</h2><div class="fr"><div class="sc">
+<div class="pg">
+  <div class="hd"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Kalvin Takoudjou"><span>Charte graphique</span></div>
+  <h2>Couleurs</h2>
+  <p class="lead">Une palette d'aplats, sans dégradé. L'encre et le papier portent la marque ; le bleu du tampon signe les actions ; le jaune de la souche n'apparaît qu'en touche.</p>
+  <h3>Palette principale</h3>
+  <div class="g4" id="main" style="font-size:11px;line-height:1.55"></div>
+  <h3 class="sp">Neutres</h3>
+  <div class="g4" id="neutral" style="font-size:11px;line-height:1.5"></div>
+  <h3 class="sp">Thème sombre</h3>
+  <div class="g4" id="dark" style="font-size:11px;line-height:1.5"></div>
+  <h3 class="sp">Proportions conseillées</h3>
+  <div style="display:flex;height:26px;border:1px solid var(--line)">
+    <div style="flex:45;background:var(--paper)"></div><div style="flex:20;background:var(--canvas)"></div><div style="flex:25;background:var(--ink)"></div><div style="flex:6;background:var(--graphite)"></div><div style="flex:3;background:var(--blue)"></div><div style="flex:1;background:var(--stub)"></div>
+  </div>
+  <p style="margin-top:8px;font-size:12px;color:var(--slate)">Papier et toile 65 % · encre 25 % · neutres 6 % · bleu tampon 3 % · souche 1 %.</p>
+  <div class="note" style="margin-top:18px"><p><b>Lisibilité (WCAG 2.2).</b> Encre sur papier 17,5:1 · blanc sur bleu 8,2:1 · bleu sur papier 7,9:1 · graphite sur papier 5,9:1. Le jaune ne porte que de l'encre (12,7:1), jamais du blanc (1,4:1). Le bleu tampon ne se pose jamais sur l'encre (2,2:1). Les valeurs CMJN sont indicatives : à valider sur épreuve avec l'imprimeur.</p></div>
+  <div class="ft"><span class="perf"></span><span>Kalvin Takoudjou — Charte graphique · 06</span></div>
+</div>
+</div></div></section>
+
+<!-- ═════════ 07 · TYPOGRAPHIE ═════════ -->
+<section class="bd" id="typographie"><h2>07 · Typographie</h2><div class="fr"><div class="sc">
+<div class="pg">
+  <div class="hd"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Kalvin Takoudjou"><span>Charte graphique</span></div>
+  <h2>Typographie</h2>
+  <p class="lead">Deux familles gratuites (Google Fonts). Poppins structure et informe ; c'est la police du site. Bodoni Moda, une didone, fait écho au contraste du logotype et réserve l'émotion aux grands titres.</p>
+  <div class="g2">
+    <div class="box" style="padding:20px 22px">
+      <p class="lbl">Police principale</p>
+      <p style="font-size:38px;font-weight:600;line-height:1.1;margin:6px 0;letter-spacing:-.02em">Poppins</p>
+      <p style="font-size:12px;color:var(--slate);margin-bottom:10px">Titres, textes courants, chiffres, interfaces, documents.</p>
+      <p style="font-size:13px;word-break:break-all">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 · € % @ →</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px"><span style="font-weight:300">Light</span><span>Regular</span><span style="font-weight:500">Medium</span><span style="font-weight:600">SemiBold</span><span style="font-weight:700">Bold</span><span style="font-weight:800">ExtraBold</span></div>
+    </div>
+    <div class="box" style="padding:20px 22px">
+      <p class="lbl">Police d'accent</p>
+      <p style="font:400 38px/1.1 var(--serif);margin:6px 0;white-space:nowrap">Bodoni Moda</p>
+      <p style="font-size:12px;color:var(--slate);margin-bottom:10px">Accroches, titres de couverture, citations. Jamais en texte courant.</p>
+      <p style="font:400 15px/1.5 var(--serif);word-break:break-all">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789</p>
+      <div style="margin-top:10px;font-size:13px">Regular, Medium et <i style="font-family:var(--serif)">Italique</i> · 24 px / 18 pt minimum</div>
+    </div>
+  </div>
+  <h3 class="sp">Hiérarchie des textes</h3>
+  <div id="scale"></div>
+  <div class="note" style="margin-top:16px"><p><b>Règles.</b> Alignement à gauche, jamais justifié. Chiffres en Poppins à chasse fixe (<i>tabular-nums</i>) dans les tableaux et les reçus. Fichiers woff2 fournis dans « Polices », à héberger soi-même. Repli : Arial pour Poppins, Georgia pour Bodoni Moda.</p></div>
+  <div class="ft"><span class="perf"></span><span>Kalvin Takoudjou — Charte graphique · 07</span></div>
+</div>
+</div></div></section>
+
+<!-- ═════════ 08 · ICÔNE ═════════ -->
+<section class="bd" id="icone"><h2>08 · Icône</h2><div class="fr"><div class="sc">
+<div class="pg">
+  <div class="hd"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Kalvin Takoudjou"><span>Charte graphique</span></div>
+  <h2>Icône</h2>
+  <p class="lead">Le monogramme signe seul les petits formats où le nom est déjà connu ou deviendrait illisible : onglet du navigateur, application installée, profils, sceau d'un document.</p>
+  <div class="g3">
+    <div><div class="tile" style="height:180px;border:1px solid #e3e5ea"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Monogramme" style="width:96px"></div><p class="cap"><b>Référence</b> — encre sur papier.</p></div>
+    <div><div class="tile" style="height:180px;background:var(--canvas)"><img src="Logos/svg/kalvin_app_encre.svg" alt="Icône d'application" style="width:122px;filter:drop-shadow(0 4px 10px rgb(17 22 29/.2))"></div><p class="cap"><b>Application</b> — carré arrondi encre (rayon 22,5 %).</p></div>
+    <div><div class="tile" style="height:180px;background:var(--canvas)"><img src="Logos/svg/kalvin_pastille_encre.svg" alt="Avatar" style="width:122px"></div><p class="cap"><b>Avatar</b> — pastille encre, LinkedIn, GitHub, WhatsApp.</p></div>
+  </div>
+  <div class="g3" style="margin-top:16px">
+    <div><div class="tile" style="height:150px;background:var(--canvas)"><img src="Logos/svg/kalvin_app_bleu.svg" alt="Icône bleue" style="width:96px"></div><p class="cap"><b>Variante bleue</b> — une seule fois par support.</p></div>
+    <div><div class="tile" style="height:150px;background:var(--ink)"><img src="Logos/svg/kalvin_pastille_papier.svg" alt="Pastille papier" style="width:96px"></div><p class="cap"><b>Sur fond sombre</b> — pastille papier.</p></div>
+    <div><div class="tile" style="height:150px;border:1px solid #e3e5ea;gap:14px;align-items:flex-end;padding-bottom:30px">
+      <img src="Logos/favicons/icon-512.png" alt="" style="width:64px"><img src="Logos/favicons/icon-192.png" alt="" style="width:40px"><img src="Logos/favicons/favicon-32.png" alt="" style="width:32px"><img src="Logos/favicons/favicon-16.png" alt="" style="width:16px"></div>
+      <p class="cap"><b>Favicon</b> — 512, 192, 32 et 16 px.</p></div>
+  </div>
+  <div class="note sp"><p><b>Fichiers.</b> <i>favicon_16 / 32</i> (pastille) pour l'onglet ; <i>favicon_180</i> pour l'écran d'accueil iOS ; <i>favicon_192 / 512</i> pour le manifeste web. Sous 32 px, la pastille reste lisible parce que le monogramme est blanc sur un disque plein ; le monogramme nu disparaîtrait.</p></div>
+  <div class="ft"><span class="perf"></span><span>Kalvin Takoudjou — Charte graphique · 08</span></div>
+</div>
+</div></div></section>
+
+<!-- ═════════ 09 · PICTOGRAMMES ═════════ -->
+<section class="bd" id="pictogrammes"><h2>09 · Pictogrammes</h2><div class="fr"><div class="sc">
+<div class="pg">
+  <div class="hd"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Kalvin Takoudjou"><span>Charte graphique</span></div>
+  <h2>Pictogrammes</h2>
+  <p class="lead" style="margin-bottom:18px">Seize pictogrammes du métier, dessinés sur une grille de 24 px, d'un trait de 1,6 px aux bouts arrondis — le même trait que la flèche de la marque. Ils accompagnent toujours un libellé.</p>
+  <div class="g4" id="pictos" style="row-gap:10px"></div>
+  <div class="note" style="margin-top:16px"><p><b>Règles.</b> Taille 20, 24 ou 32 px ; le trait ne s'épaissit pas avec la taille. Couleur du texte voisin (encre, ardoise, ou bleu tampon pour un lien actif). Sur le web, appeler le sprite : <i>&lt;svg&gt;&lt;use href="kalvin-sprite.svg#kt-code"/&gt;&lt;/svg&gt;</i>. Les logos des technologies (React, Django…) restent ceux de leurs éditeurs et ne sont pas redessinés.</p></div>
+  <h2 class="sp">Sceau et tampons</h2>
+  <div style="display:grid;grid-template-columns:210px minmax(0,1fr);gap:28px;align-items:center;margin-top:14px">
+    <img src="Motifs/sceau_kalvin_encre.svg" alt="Sceau Kalvin Takoudjou" style="width:200px">
+    <div>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:14px">
+        <img src="Motifs/tampon_disponible_bleu.svg" alt="Tampon Disponible" style="height:44px">
+        <img src="Motifs/tampon_livre_bleu.svg" alt="Tampon Livré" style="height:44px">
+        <img src="Motifs/tampon_en-production_bleu.svg" alt="Tampon En production" style="height:44px">
+      </div>
+      <p style="font-size:12.5px;color:var(--slate)"><b style="color:var(--ink)">Le sceau</b> authentifie un document : CV, proposition, devis, attestation de livraison. Une fois par document, en bas de page, en encre ou en blanc.</p>
+      <p style="font-size:12.5px;color:var(--slate);margin-top:8px"><b style="color:var(--ink)">Les tampons</b> donnent un statut : disponibilité, projet livré, mise en production. Toujours en bleu tampon sur fond clair, incliné de −7°, un seul par écran.</p>
+    </div>
+  </div>
+  <div class="ft"><span class="perf"></span><span>Kalvin Takoudjou — Charte graphique · 09</span></div>
+</div>
+</div></div></section>
+
+<!-- ═════════ 10 · MOTIF ET SIGNES ═════════ -->
+<section class="bd" id="motif"><h2>10 · Motif et signes</h2><div class="fr"><div class="sc">
+<div class="pg">
+  <div class="hd"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Kalvin Takoudjou"><span>Charte graphique</span></div>
+  <h2>Le motif « Filigrane »</h2>
+  <p class="lead" style="margin-bottom:18px">Le monogramme répété en quinconce, comme le filigrane d'un billet ou d'un papier de sécurité. C'est un décor, pas une signature : il se devine plus qu'il ne se voit.</p>
+  <div style="display:flex;gap:22px">
+    <div class="fili" style="width:250px;height:190px;flex:none;background-color:var(--canvas);position:relative"><div style="position:absolute;inset:0;background:rgb(238 240 239/.86)"></div></div>
+    <div style="display:grid;gap:7px;font-size:12.5px;align-content:start">
+      <p><span class="ok">✓</span> En fond de couverture, de bannière ou de verso, coupé par le bord du support.</p>
+      <p><span class="ok">✓</span> En encre à 5–12 % sur papier, ou en blanc à 5–10 % sur encre.</p>
+      <p><span class="ok">✓</span> Sur un tiers de la surface au plus.</p>
+      <p><span class="no">✕</span> Jamais sous le logo, ni sous un texte courant.</p>
+      <p><span class="no">✕</span> Jamais en bleu tampon plein, jamais pivoté ni déformé.</p>
+    </div>
+  </div>
+  <h2 class="sp">Les signes</h2>
+  <p class="lead" style="margin-bottom:16px">Six signes dessinés à partir du reçu. Ils structurent les supports sans illustration ajoutée. Un ou deux par support, pas davantage.</p>
+  <div class="g3" id="signs"></div>
+  <div class="ft"><span class="perf"></span><span>Kalvin Takoudjou — Charte graphique · 10</span></div>
+</div>
+</div></div></section>
+
+<!-- ═════════ 11 · INTERFACE ═════════ -->
+<section class="bd" id="interface"><h2>11 · Interface</h2><div class="fr"><div class="sc">
+<div class="pg">
+  <div class="hd"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Kalvin Takoudjou"><span>Charte graphique</span></div>
+  <h2>Interface du portfolio</h2>
+  <p class="lead">La charte se traduit dans le site par des jetons (<i>app/design-system.css</i>). Un composant ne nomme jamais une teinte, il nomme une intention : <i>bg-canvas</i>, <i>text-ink-muted</i>, <i>bg-brand</i>.</p>
+  <div class="g2">
+    <div class="box"><p class="lbl" style="margin-bottom:12px">Signature d'interface</p>
+      <div style="display:flex;gap:26px;align-items:center"><span class="lg"><i></i><span><small>Kalvin</small><strong>Takoudjou</strong></span></span>
+      <p style="font-size:12px;color:var(--slate)">Dans la barre de navigation (64 px de haut), le nom est composé en texte réel contre un bord perforé : net, traduisible, indexable. Le logo officiel prend le relais dès 140 px de large.</p></div></div>
+    <div class="box"><p class="lbl" style="margin-bottom:12px">Boutons</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <span style="background:var(--blue);color:#fff;border-radius:10px;padding:11px 18px;font-weight:600;font-size:13px;box-shadow:0 1px 3px rgb(17 22 29/.12)">Voir les projets →</span>
+        <span style="border:1px solid var(--graphite);border-radius:10px;padding:10px 17px;font-weight:600;font-size:13px">Télécharger mon CV</span>
+        <span style="border-bottom:1px solid var(--graphite);padding-bottom:3px;font-weight:500;font-size:13px">Me contacter</span>
+      </div><p style="font-size:12px;color:var(--slate);margin-top:10px">Le bleu tampon est réservé à l'action principale : un seul par écran.</p></div>
+  </div>
+  <div class="g3" style="margin-top:16px">
+    <div class="box"><p class="lbl" style="margin-bottom:10px">Rayons</p><div style="display:flex;gap:10px;align-items:flex-end">
+      <div style="width:44px;height:44px;border:2px solid var(--ink);border-radius:10px"></div><div style="width:54px;height:54px;border:2px solid var(--ink);border-radius:16px"></div><div style="width:64px;height:64px;border:2px solid var(--ink);border-radius:24px"></div></div>
+      <p style="font-size:11.5px;margin-top:8px;color:var(--slate)">10 contrôle · 16 carte · 24 panneau</p></div>
+    <div class="box"><p class="lbl" style="margin-bottom:10px">Élévations</p><div style="display:flex;gap:12px">
+      <div style="width:50px;height:50px;background:#fff;border-radius:10px;box-shadow:0 1px 1px rgb(17 22 29/.06),0 1px 3px rgb(17 22 29/.08)"></div><div style="width:50px;height:50px;background:#fff;border-radius:10px;box-shadow:0 2px 4px rgb(17 22 29/.06),0 12px 28px -8px rgb(17 22 29/.18)"></div><div style="width:50px;height:50px;background:#fff;border-radius:10px;box-shadow:0 4px 8px rgb(17 22 29/.08),0 32px 64px -16px rgb(17 22 29/.32)"></div></div>
+      <p style="font-size:11.5px;margin-top:8px;color:var(--slate)">e1 posé · e2 survol · e3 modale</p></div>
+    <div class="box"><p class="lbl" style="margin-bottom:10px">Mouvement</p>
+      <svg viewBox="0 0 120 50" width="120" height="50" aria-label="Courbe d'accélération"><path d="M4 46 C 23 4, 40 4, 116 4" fill="none" stroke="#1f3bcc" stroke-width="2"/><path d="M4 46H116M4 4V46" stroke="#c9ced4"/></svg>
+      <p style="font-size:11.5px;margin-top:4px;color:var(--slate)">150 · 300 · 700 ms, courbe (0.16, 1, 0.3, 1)</p></div>
+  </div>
+  <h3 class="sp">Les deux thèmes</h3>
+  <div class="g2">
+    <div id="modeL"></div><div id="modeD"></div>
+  </div>
+  <p style="font-size:12px;color:var(--slate);margin-top:10px">Le sombre n'inverse pas le clair : il adapte les encres et éclaircit le bleu (#8398FF) pour garder 8,7:1. Le papier des reçus et des billets reste clair dans les deux thèmes — un reçu reste un reçu.</p>
+  <div class="ft"><span class="perf"></span><span>Kalvin Takoudjou — Charte graphique · 11</span></div>
+</div>
+</div></div></section>
+
+<!-- ═════════ 12 · APPLICATIONS ═════════ -->
+<section class="bd" id="applications"><h2>12 · Applications</h2><div class="fr"><div class="sc">
+<div class="pg">
+  <div class="hd"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="Kalvin Takoudjou"><span>Charte graphique</span></div>
+  <h2>Applications</h2>
+  <p class="lead" style="margin-bottom:18px">Les éléments de la marque, combinés sur les supports courants.</p>
+  <h3>Carte de visite · 85 × 55 mm</h3>
+  <div style="background:var(--canvas);padding:22px;display:flex;gap:22px;justify-content:center">
+    <div style="width:290px;height:188px;background:var(--paper);box-shadow:0 3px 10px rgb(17 22 29/.16);display:flex;align-items:center;justify-content:center"><img src="Logos/svg/kalvin_horizontal_encre.svg" alt="Recto" style="width:200px"></div>
+    <div style="width:290px;height:188px;position:relative;overflow:hidden;background:var(--ink);color:#fff;box-shadow:0 3px 10px rgb(17 22 29/.16);padding:22px">
+      <img src="Logos/svg/kalvin_monogramme_negatif.svg" alt="" style="position:absolute;right:-28px;bottom:-34px;width:150px;opacity:.08">
+      <img src="Logos/svg/kalvin_logotype_negatif.svg" alt="Kalvin Takoudjou" style="width:150px">
+      <p style="margin:6px 0 16px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgb(255 255 255/.72)">Ingénieur logiciel · full-stack et mobile</p>
+      <p style="font-size:10px;line-height:1.7">+228 99 87 88 07<br>takoudjoumoisecalvin@gmail.com<br>kalvin.dealandconsulting.com</p>
+      <span style="position:absolute;left:22px;bottom:16px;width:56px;height:3px;background:repeating-linear-gradient(90deg,var(--nblue) 0 3px,transparent 3px 6px)"></span>
+    </div>
+  </div>
+  <div style="display:flex;gap:26px;margin-top:24px">
+    <div style="flex:none">
+      <h3>Papier à en-tête · A4</h3>
+      <div style="width:220px;height:311px;position:relative;background:var(--paper);box-shadow:0 3px 10px rgb(17 22 29/.18);padding:22px 20px">
+        <img src="Logos/svg/kalvin_horizontal_encre.svg" alt="" style="width:100px">
+        <div style="margin-top:30px;display:grid;gap:6px"><i style="width:70px;height:5px;background:#d4d8dd"></i><i style="width:110px;height:5px;background:#d4d8dd"></i><i style="margin-top:12px;height:4px;background:#e4e7e9"></i><i style="height:4px;background:#e4e7e9"></i><i style="width:90%;height:4px;background:#e4e7e9"></i><i style="height:4px;background:#e4e7e9"></i><i style="width:64%;height:4px;background:#e4e7e9"></i></div>
+        <img src="Logos/svg/kalvin_pastille_encre.svg" alt="" style="position:absolute;right:20px;bottom:44px;width:26px">
+        <div style="position:absolute;left:20px;right:20px;bottom:20px;border-top:1px dashed #b8bec5;padding-top:5px;font-size:6.5px;color:var(--graphite)">Kalvin Takoudjou · Lomé, Togo · kalvin.dealandconsulting.com</div>
+      </div>
+    </div>
+    <div style="flex:1">
+      <h3>Publication LinkedIn · 1:1</h3>
+      <div style="display:flex;gap:18px;align-items:flex-start">
+        <div style="width:196px;height:196px;flex:none;position:relative;overflow:hidden;background:var(--ink);color:#fff;padding:20px">
+          <img src="Motifs/motif_filigrane_blanc.svg" alt="" style="position:absolute;right:-90px;top:-40px;width:330px;max-width:none;opacity:.07">
+          <p style="position:relative;margin-top:30px;font:400 19px/1.14 var(--serif)">Du besoin métier au logiciel en production.</p>
+          <img src="Logos/svg/kalvin_pastille_papier.svg" alt="" style="position:absolute;left:20px;bottom:16px;width:30px">
+        </div>
+        <div style="display:grid;gap:7px;font-size:12px;color:var(--slate)"><p>Fond encre ou papier.</p><p>Accroche en Bodoni Moda, blanche sur l'encre.</p><p>Signature : la pastille, en bas à gauche.</p><p>Capture d'écran d'un projet : posée sur la toile, ombre e2.</p></div>
+      </div>
+      <h3 style="margin-top:22px">Signature e-mail</h3>
+      <div style="border:1px solid #e3e5ea;padding:12px 14px;display:flex;gap:14px;align-items:center">
+        <img src="Logos/svg/kalvin_pastille_encre.svg" alt="" style="width:36px">
+        <div style="border-left:1px solid var(--ink);padding-left:14px;font-size:11px;line-height:1.5"><b style="font-weight:600">Kalvin Takoudjou</b> · Ingénieur logiciel full-stack et mobile<br>+228 99 87 88 07 · kalvin.dealandconsulting.com</div>
+      </div>
+      <h3 style="margin-top:22px">Bannière LinkedIn · 4:1</h3>
+      <div style="height:84px;position:relative;overflow:hidden;background:var(--paper);border:1px solid #e3e5ea">
+        <div class="fili" style="position:absolute;inset:0 0 0 64%;opacity:.12"></div>
+        <p style="position:absolute;left:18px;top:22px;font:400 16px/1.15 var(--serif)">Applications web et mobiles,<br>livrées en production.</p>
+        <span class="stamp" style="position:absolute;right:22px;top:26px;font-size:10px;background:var(--paper)">Disponible</span>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span class="perf"></span><span>Kalvin Takoudjou — Charte graphique · 12</span></div>
+</div>
+</div></div></section>
+
+<!-- ═════════ 13 · FICHE TECHNIQUE ═════════ -->
+<section class="bd" id="fiche"><h2>13 · Fiche technique</h2><div class="fr"><div class="sc">
+<div class="pg" style="padding:64px 64px 72px">
+  <p style="font-size:24px;font-weight:600;display:flex;gap:12px;align-items:center"><span style="width:9px;height:9px;background:var(--blue)"></span>Logo</p>
+  <div style="display:flex;justify-content:center;margin:22px 0 30px"><img src="Logos/svg/kalvin_horizontal_encre.svg" alt="Logo" style="width:430px"></div>
+  <p style="font-size:24px;font-weight:600;display:flex;gap:12px;align-items:center"><span style="width:9px;height:9px;background:var(--blue)"></span>Variantes</p>
+  <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:12px;margin:18px 0 30px">
+    <div style="display:grid;gap:10px"><div class="tile" style="height:62px;background:var(--ink)"><img src="Logos/svg/kalvin_horizontal_negatif.svg" alt="" style="width:170px"></div><div class="tile" style="height:62px;border:1px solid #d9dce0"><img src="Logos/svg/kalvin_horizontal_bleu.svg" alt="" style="width:170px"></div></div>
+    <div class="tile" style="height:134px;border:1px solid #d9dce0"><img src="Logos/svg/kalvin_vertical_encre.svg" alt="" style="width:110px"></div>
+    <div class="tile" style="height:134px;background:var(--ink)"><img src="Logos/svg/kalvin_vertical_negatif.svg" alt="" style="width:110px"></div>
+    <div class="tile" style="height:134px;border:1px solid #d9dce0"><img src="Logos/svg/kalvin_empile_encre.svg" alt="" style="width:70px"></div>
+  </div>
+  <p style="font-size:24px;font-weight:600;display:flex;gap:12px;align-items:center"><span style="width:9px;height:9px;background:var(--blue)"></span>Polices</p>
+  <div class="g2" style="margin:14px 0 30px">
+    <div><p style="font-size:15px;margin-bottom:6px">Poppins</p><p style="font-size:15px;padding-left:40px">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789</p></div>
+    <div><p style="font:400 17px var(--serif);margin-bottom:6px">Bodoni Moda</p><p style="font:400 16px/1.5 var(--serif);padding-left:40px">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789</p></div>
+  </div>
+  <div class="g2">
+    <div>
+      <p style="font-size:24px;font-weight:600;display:flex;gap:12px;align-items:center"><span style="width:9px;height:9px;background:var(--blue)"></span>Icône</p>
+      <div style="display:flex;gap:16px;align-items:center;margin:16px 0 28px"><img src="Logos/svg/kalvin_pastille_encre.svg" alt="" style="width:74px"><img src="Logos/svg/kalvin_app_bleu.svg" alt="" style="width:74px"><img src="Logos/svg/kalvin_monogramme_encre.svg" alt="" style="width:56px"></div>
+      <p style="font-size:24px;font-weight:600;display:flex;gap:12px;align-items:center"><span style="width:9px;height:9px;background:var(--blue)"></span>Couleurs</p>
+      <div id="ficheColors" style="display:grid;gap:9px;margin-top:14px;font-size:11.5px"></div>
+    </div>
+    <div>
+      <p style="font-size:24px;font-weight:600;display:flex;gap:12px;align-items:center"><span style="width:9px;height:9px;background:var(--blue)"></span>Motif et signes</p>
+      <div class="fili" style="height:170px;margin:16px 0 16px;position:relative;background-color:var(--paper)"><div style="position:absolute;inset:0;background:rgb(251 251 248/.8)"></div></div>
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+        <span class="perf" style="width:6px;height:56px;background:repeating-linear-gradient(to bottom,var(--blue) 0 6px,transparent 6px 11px)"></span>
+        <span class="stamp">Disponible</span>
+        <div class="teeth" style="width:110px;height:56px;background:var(--canvas)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div></div></section>
+
+</main>
+
+<script>
+{
+  /* Données répétées : rendues ici plutôt qu'écrites quatre fois. */
+  const C = {
+    main: [
+      ['Encre', '#11161D', '17 · 22 · 29', '41 · 24 · 00 · 89', 'Logo, textes, aplats sombres'],
+      ['Papier', '#FBFBF8', '251 · 251 · 248', '00 · 00 · 01 · 02', 'Fond principal, reçus, billets'],
+      ['Bleu tampon', '#1F3BCC', '31 · 59 · 204', '85 · 71 · 00 · 20', 'Action principale, tampon'],
+      ['Souche', '#F0D861', '240 · 216 · 97', '00 · 10 · 60 · 06', 'Touche rare : souche, repère']
+    ],
+    neutral: [
+      ['Toile', '#EEF0EF', 'Fond de page, aplats'], ['Ardoise', '#3A424D', 'Texte secondaire'],
+      ['Graphite', '#5A636E', 'Légendes, libellés'], ['Filet', '#C9CED4', 'Bordures, séparateurs']
+    ],
+    dark: [
+      ['Nuit', '#0E1115', 'Fond, thème sombre'], ['Surface', '#161A1F', 'Cartes, panneaux'],
+      ['Bleu de nuit', '#8398FF', 'Action, thème sombre'], ['Encre claire', '#E7EAED', 'Texte, thème sombre']
+    ]
+  };
+  const light = h => ['#FBFBF8', '#EEF0EF', '#F0D861', '#C9CED4', '#E7EAED', '#8398FF'].includes(h);
+  const sw = (h, size) => `<div style="height:${size}px;background:${h};${light(h) ? 'border:1px solid #c9ced4' : ''}"></div>`;
+
+  document.getElementById('main').innerHTML = C.main.map(([n, h, r, c, u]) =>
+    `<div>${sw(h, 92)}<p style="margin:8px 0 2px;font-size:13px;font-weight:600">${n}</p><p>HEX ${h}</p><p>RVB ${r}</p><p>CMJN ${c}</p><p style="color:#5a636e;margin-top:2px">${u}</p></div>`).join('');
+  for (const k of ['neutral', 'dark'])
+    document.getElementById(k).innerHTML = C[k].map(([n, h, u]) =>
+      `<div style="display:flex;gap:10px;align-items:center"><div style="width:44px;height:44px;flex:none;background:${h};${light(h) ? 'border:1px solid #c9ced4' : ''}"></div><div><p style="font-size:12.5px;font-weight:600">${n}</p><p>${h}</p><p style="color:#5a636e">${u}</p></div></div>`).join('');
+  document.getElementById('ficheColors').innerHTML = [...C.main, ...C.neutral.slice(0, 1)].map(([n, h]) =>
+    `<div style="display:flex;gap:12px;align-items:center"><div style="width:52px;height:30px;flex:none;background:${h};${light(h) ? 'border:1px solid #c9ced4' : ''}"></div><span><b style="font-weight:600">${n}</b> · ${h}</span></div>`).join('');
+
+  /* Sommaire */
+  const toc = ['Couverture', 'Sommaire et esprit de marque', 'Le logo', 'Variantes', "Règles d'usage", 'Couleurs', 'Typographie', 'Icône', 'Pictogrammes, sceau et tampons', 'Motif et signes', 'Interface du portfolio', 'Applications', 'Fiche technique'];
+  const order = [0, 7, 1, 8, 2, 9, 3, 10, 4, 11, 5, 12, 6];
+  document.getElementById('toc').innerHTML = order.map(i =>
+    `<div style="display:flex;gap:14px;border-bottom:1px solid #e3e5ea;padding-bottom:7px"><span style="color:#1f3bcc;font-weight:600;font-variant-numeric:tabular-nums">${String(i + 1).padStart(2, '0')}</span><span>${toc[i]}</span></div>`).join('');
+
+  /* Règles d'usage */
+  const L = 'Logos/svg/kalvin_horizontal_';
+  document.getElementById('allowed').innerHTML = [
+    ['#FBFBF8', 'encre', 'Papier', 'fond de référence.'], ['#EEF0EF', 'encre', 'Toile', 'pages et aplats.'],
+    ['#11161D', 'negatif', 'Encre', 'version blanche seule.'], ['#1F3BCC', 'negatif', 'Bleu tampon', 'version blanche seule.']
+  ].map(([bg, v, n, t]) => `<div><div class="tile" style="height:96px;background:${bg};${bg === '#FBFBF8' ? 'border:1px solid #e3e5ea' : ''}"><img src="${L}${v}.svg" alt="" style="width:132px"></div><p class="cap"><span class="ok">✓ ${n}</span> — ${t}</p></div>`).join('');
+  document.getElementById('donts').innerHTML = [
+    ['transform:scale(1.4,.75)', '#EEF0EF', 'encre', 'Déformer', 'étirer ou écraser.'],
+    ['transform:rotate(-16deg)', '#EEF0EF', 'encre', 'Pivoter', 'le logo reste droit.'],
+    ['filter:invert(36%) sepia(90%) saturate(1500%) hue-rotate(320deg)', '#EEF0EF', 'encre', 'Recolorer', 'hors encre, blanc et bleu.'],
+    ['filter:drop-shadow(5px 5px 3px rgb(0 0 0/.55))', '#EEF0EF', 'encre', 'Ajouter un effet', 'ombre, contour, relief.'],
+    ['', '#11161D', 'bleu', 'Bleu sur encre', 'contraste 2,2:1, illisible.'],
+    ['width:52px!important', '#EEF0EF', 'encre', 'Trop petit', 'sous 140 px ou 35 mm.']
+  ].map(([s, bg, v, n, t]) => `<div><div class="tile" style="height:104px;background:${bg}"><img src="${L}${v}.svg" alt="" style="width:150px;opacity:.75;${s}"></div><p class="cap"><span class="no">✕ ${n}</span> — ${t}</p></div>`).join('');
+
+  /* Pictogrammes */
+  document.getElementById('pictos').innerHTML = [
+    ['code', 'Code'], ['api', 'API'], ['base-de-donnees', 'Base de données'], ['serveur', 'Serveur'],
+    ['deploiement', 'Mise en production'], ['mobile', 'Application mobile'], ['web', 'Application web'], ['architecture', 'Architecture'],
+    ['paiement', 'Paiement'], ['synchronisation', 'Synchronisation'], ['securite', 'Sécurité'], ['recu', 'Reçu'],
+    ['billet', 'Billet'], ['rendez-vous', 'Rendez-vous'], ['message', 'Message'], ['localisation', 'Localisation']
+  ].map(([f, n]) => `<div style="display:flex;gap:11px;align-items:center;background:#eef0ef;padding:10px 11px"><img src="Pictogrammes/svg/${f}.svg" alt="" style="width:28px;height:28px;flex:none"><span style="font-size:11.5px;line-height:1.35"><b style="font-weight:600;display:block">${n}</b><span style="color:#5a636e;font-size:10px;white-space:nowrap">kt-${f}</span></span></div>`).join('');
+
+  /* Signes */
+  document.getElementById('signs').innerHTML = [
+    ['<span style="width:5px;height:64px;background:repeating-linear-gradient(to bottom,#1f3bcc 0 5px,transparent 5px 10px)"></span>', 'Perforation', 'Le bord du ticket. Ouvre le nom, les pieds de page, les filets.'],
+    ['<span class="stamp">Disponible</span>', 'Tampon', 'Double filet bleu incliné de 7°. Un seul par support, pour un statut.'],
+    ['<div class="teeth" style="width:130px;height:62px;background:#fbfbf8;box-shadow:0 0 0 1px #d4d8dd inset"></div>', 'Dents de scie', 'Le bas déchiré du reçu. Termine un bloc, un pied de page.'],
+    ['<dl class="rl" style="width:150px"><dt>Projets livrés</dt><dd>08</dd></dl>', 'Conduite de points', 'Libellé · pointillés · valeur. Pour toute donnée chiffrée.'],
+    ['<div class="grain" style="width:130px;height:62px"></div>', 'Grain', 'Carré de 2 px tous les 40 px : le fond des pages du site.'],
+    ['<svg width="70" height="24" viewBox="0 0 70 24" aria-hidden="true"><path d="M2 12H66M56 3l10 9-10 9" fill="none" stroke="#11161d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'Flèche au trait', 'Tracé de 1,6 px, bouts arrondis. Remplace les caractères → ↗ ↓.']
+  ].map(([d, n, t]) => `<div><div class="tile" style="height:100px;background:#eef0ef">${d}</div><p class="cap"><b>${n}</b> — ${t}</p></div>`).join('');
+
+  /* Hiérarchie typographique (jetons du site) */
+  document.getElementById('scale').innerHTML = [
+    ['Accroche', 'Bodoni Moda 400 · 44–72 px', '<span style="font:400 30px/1.1 var(--serif)">Construire pour durer</span>'],
+    ['Titre de page', 'Poppins 700 · 36–64 px · −3,5 %', '<span style="font-size:27px;font-weight:700;letter-spacing:-.035em">Projets livrés</span>'],
+    ['Titre de section', 'Poppins 600 · 28–42 px', '<span style="font-size:21px;font-weight:600;letter-spacing:-.025em">Les outils derrière les projets</span>'],
+    ['Chapeau', 'Poppins 400 · 17–21 px · interligne 1,6', '<span style="font-size:15px">Applications web et mobiles pour des besoins concrets.</span>'],
+    ['Texte courant', 'Poppins 400 · 16 px · interligne 1,7', '<span style="font-size:13px">Interligne généreux, 70 caractères par ligne au plus.</span>'],
+    ['Surtitre', 'Poppins 600 · 12 px · capitales +16 %', '<span class="lbl">Ingénieur logiciel</span>']
+  ].map(([n, s, ex], i, a) => `<div style="display:flex;align-items:baseline;gap:20px;padding:5px 0;${i < a.length - 1 ? 'border-bottom:1px solid #e3e5ea' : ''}"><span style="width:200px;flex:none;font-size:11px;color:#5a636e">${n}<br>${s}</span>${ex}</div>`).join('');
+
+  /* Les deux thèmes */
+  const mode = (bg, sf, ink, mu, br, bi, label) => `<div style="background:${bg};border-radius:16px;padding:16px;border:1px solid ${bg === '#EEF0EF' ? '#c9ced4' : '#2a3038'}">
+    <div style="display:flex;justify-content:space-between;align-items:center;color:${ink};font-size:11px;margin-bottom:12px"><span class="lg"><i></i><span><small style="color:${mu}">Kalvin</small><strong style="color:${ink};font-size:13px">Takoudjou</strong></span></span><span style="color:${mu}">${label}</span></div>
+    <div style="background:${sf};border-radius:10px;padding:12px"><p style="color:${mu};font-size:9px;letter-spacing:.16em;text-transform:uppercase;font-weight:600">Projets livrés</p><p style="color:${ink};font-weight:700;font-size:15px;letter-spacing:-.02em;margin:3px 0 9px">Des logiciels pour des besoins réels.</p><span style="display:inline-block;background:${br};color:${bi};border-radius:8px;padding:6px 11px;font-size:10.5px;font-weight:600">Voir les projets</span></div></div>`;
+  document.getElementById('modeL').innerHTML = mode('#EEF0EF', '#F7F8F7', '#11161D', '#5A636E', '#1F3BCC', '#FFFFFF', 'Clair');
+  document.getElementById('modeD').innerHTML = mode('#0E1115', '#161A1F', '#E7EAED', '#8D96A0', '#8398FF', '#0E1115', 'Sombre');
+
+  /* Mise à l'échelle des planches A4 dans la largeur disponible. */
+  const fit = new ResizeObserver(es => { for (const e of es) e.target.style.setProperty('--s', e.contentRect.width / 794); });
+  document.querySelectorAll('.fr').forEach(f => fit.observe(f));
+}
+</script>
+</body>
+</html>

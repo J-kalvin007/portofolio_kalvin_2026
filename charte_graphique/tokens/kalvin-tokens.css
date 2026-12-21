@@ -1,0 +1,121 @@
+/* ==========================================================================
+   Kalvin Takoudjou — Jetons de design (design tokens)
+   Source de vérité des couleurs, typographies, espacements, rayons, ombres
+   et mouvements de la marque. Mêmes valeurs que app/design-system.css du
+   portfolio (préfixe --ds-*), exposées ici sous le préfixe --kt-* pour tout
+   autre support : documents, mini-sites, présentations, e-mails HTML.
+   Thème clair par défaut ; thème sombre via [data-theme="dark"], la classe
+   .dark (convention du portfolio) ou prefers-color-scheme (sauf si
+   data-theme="light" est posé explicitement).
+   Les ratios de contraste indiqués sont calculés selon WCAG 2.2.
+   ========================================================================== */
+
+@font-face{font-family:"Poppins";font-weight:300;font-display:swap;src:url("../Polices/Poppins-300.woff2") format("woff2")}
+@font-face{font-family:"Poppins";font-weight:400;font-display:swap;src:url("../Polices/Poppins-400.woff2") format("woff2")}
+@font-face{font-family:"Poppins";font-weight:400;font-style:italic;font-display:swap;src:url("../Polices/Poppins-400-Italic.woff2") format("woff2")}
+@font-face{font-family:"Poppins";font-weight:500;font-display:swap;src:url("../Polices/Poppins-500.woff2") format("woff2")}
+@font-face{font-family:"Poppins";font-weight:600;font-display:swap;src:url("../Polices/Poppins-600.woff2") format("woff2")}
+@font-face{font-family:"Poppins";font-weight:700;font-display:swap;src:url("../Polices/Poppins-700.woff2") format("woff2")}
+@font-face{font-family:"Poppins";font-weight:800;font-display:swap;src:url("../Polices/Poppins-800.woff2") format("woff2")}
+@font-face{font-family:"Bodoni Moda";font-weight:400 700;font-display:swap;src:url("../Polices/BodoniModa-Variable.woff2") format("woff2")}
+@font-face{font-family:"Bodoni Moda";font-weight:400 700;font-style:italic;font-display:swap;src:url("../Polices/BodoniModa-Italic-Variable.woff2") format("woff2")}
+
+:root{
+  /* --- Palette de marque (constante) ------------------------------------ */
+  --kt-encre:#11161D;     /* encre      — logo, texte, aplats sombres         */
+  --kt-papier:#FBFBF8;    /* papier     — fond principal, reçus, billets      */
+  --kt-toile:#EEF0EF;     /* toile      — fond de page, aplats clairs         */
+  --kt-bleu:#1F3BCC;      /* bleu tampon — action principale, tampon          */
+  --kt-souche:#F0D861;    /* souche     — touche rare (1 % de la surface)     */
+  --kt-ardoise:#3A424D;   /* texte secondaire                                 */
+  --kt-graphite:#5A636E;  /* légendes, libellés                               */
+  --kt-filet:#C9CED4;     /* bordures, séparateurs                            */
+  --kt-bleu-nuit:#8398FF; /* bleu tampon du thème sombre                      */
+  /* Aucun dégradé de marque : la marque s'exprime en aplats. */
+
+  /* --- Typographie ------------------------------------------------------ */
+  --kt-font-sans:"Poppins",Arial,Helvetica,sans-serif;
+  --kt-font-accent:"Bodoni Moda",Georgia,"Times New Roman",serif; /* ≥ 24 px, jamais en texte courant */
+  --kt-text-overline:.75rem;   /* 12 px, capitales, interlettrage .16em    */
+  --kt-text-caption:.875rem;   /* 14 px                                    */
+  --kt-text-body:1rem;         /* 16 px, interligne 1,7                    */
+  --kt-text-lead:clamp(1.0625rem,1rem + .35vw,1.3125rem);
+  --kt-text-subheading:clamp(1.1875rem,1.05rem + .55vw,1.5rem);
+  --kt-text-heading:clamp(1.75rem,1.3rem + 1.8vw,2.625rem);
+  --kt-text-title:clamp(2.25rem,1.5rem + 3.2vw,4rem);
+  --kt-text-display:clamp(2.75rem,1.55rem + 5.2vw,6rem);
+  --kt-leading:1.7;
+
+  /* --- Espacements, rayons, ombres, mouvement --------------------------- */
+  --kt-space-1:4px; --kt-space-2:8px; --kt-space-3:12px; --kt-space-4:16px; --kt-space-5:24px;
+  --kt-space-6:32px; --kt-space-7:48px; --kt-space-8:64px;
+  --kt-space-section:clamp(5rem,3rem + 8vw,10rem);
+  --kt-space-block:clamp(2.5rem,1.75rem + 3.5vw,5rem);
+  --kt-radius-control:10px; --kt-radius-card:16px; --kt-radius-panel:24px; --kt-radius-pill:999px;
+  --kt-shadow-color:214deg 26% 9%;
+  --kt-shadow-1:0 1px 1px hsl(var(--kt-shadow-color) / .06),0 1px 3px hsl(var(--kt-shadow-color) / .08);
+  --kt-shadow-2:0 2px 4px hsl(var(--kt-shadow-color) / .06),0 12px 28px -8px hsl(var(--kt-shadow-color) / .18);
+  --kt-shadow-3:0 4px 8px hsl(var(--kt-shadow-color) / .08),0 32px 64px -16px hsl(var(--kt-shadow-color) / .32);
+  --kt-ease:cubic-bezier(.16,1,.3,1);
+  --kt-motion-fast:150ms; --kt-motion-base:300ms; --kt-motion-slow:700ms;
+
+  /* --- Thème clair (défaut) --------------------------------------------- */
+  --kt-bg:#EEF0EF;
+  --kt-surface:#F7F8F7;
+  --kt-surface-sunken:#E4E7E6;
+  --kt-text:#11161D;             /* 15,9:1 sur le fond                      */
+  --kt-text-soft:#3A424D;        /*  9,6:1                                  */
+  --kt-text-muted:#5A636E;       /*  5,3:1                                  */
+  --kt-text-faint:#838B94;       /*  3,0:1 — décor uniquement               */
+  --kt-border:#C9CED4;
+  --kt-border-strong:#838B94;    /* contour des champs (≥ 3:1)              */
+  --kt-primary:#1F3BCC;          /* bouton : texte blanc 8,2:1              */
+  --kt-on-primary:#FFFFFF;
+  --kt-link:#1F3BCC;             /*  7,2:1                                  */
+  --kt-focus:#1F3BCC;
+  --kt-paper:#FBFBF8; --kt-paper-ink:#11161D; --kt-paper-muted:#5A636E; --kt-paper-line:#B8BEC5;
+  --kt-stub:#F0D861; --kt-stamp:#1F3BCC;
+  --kt-annotation:#7A5E00;       /*  5,4:1 — cotes des schémas              */
+  --kt-ok:#15803D;
+  --kt-danger:#B91C1C;
+  --kt-grain:url("../Motifs/signe_grain_encre.svg");
+  color-scheme:light;
+}
+
+/* --- Thème sombre ------------------------------------------------------- */
+:root[data-theme="dark"],:root.dark{
+  --kt-bg:#0E1115; --kt-surface:#161A1F; --kt-surface-sunken:#0A0C0F;
+  --kt-text:#E7EAED;             /* 15,7:1 */
+  --kt-text-soft:#BCC3CB;
+  --kt-text-muted:#8D96A0;       /*  6,3:1 */
+  --kt-text-faint:#626A74;
+  --kt-border:#2A3038; --kt-border-strong:#5C646E;
+  --kt-primary:#8398FF;          /* texte nuit 7,1:1 */
+  --kt-on-primary:#0E1115;
+  --kt-link:#9AABFF;             /*  8,7:1 */
+  --kt-focus:#9AABFF;
+  /* Le papier des reçus reste clair : un reçu reste un reçu. */
+  --kt-paper:#E4E6E1; --kt-paper-ink:#11161D; --kt-paper-muted:#565F6A; --kt-paper-line:#A9B0B8;
+  --kt-stub:#D9C25A; --kt-stamp:#1F3BCC;
+  --kt-annotation:#E0C35A;
+  --kt-ok:#4ADE80;
+  --kt-danger:#F87171;
+  --kt-shadow-color:216deg 30% 2%;
+  --kt-grain:url("../Motifs/signe_grain_clair.svg");
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]):not(.light){
+    --kt-bg:#0E1115; --kt-surface:#161A1F; --kt-surface-sunken:#0A0C0F;
+    --kt-text:#E7EAED; --kt-text-soft:#BCC3CB; --kt-text-muted:#8D96A0; --kt-text-faint:#626A74;
+    --kt-border:#2A3038; --kt-border-strong:#5C646E;
+    --kt-primary:#8398FF; --kt-on-primary:#0E1115;
+    --kt-link:#9AABFF; --kt-focus:#9AABFF;
+    --kt-paper:#E4E6E1; --kt-paper-ink:#11161D; --kt-paper-muted:#565F6A; --kt-paper-line:#A9B0B8;
+    --kt-stub:#D9C25A; --kt-stamp:#1F3BCC;
+    --kt-annotation:#E0C35A; --kt-ok:#4ADE80; --kt-danger:#F87171;
+    --kt-shadow-color:216deg 30% 2%;
+    --kt-grain:url("../Motifs/signe_grain_clair.svg");
+    color-scheme:dark;
+  }
+}
