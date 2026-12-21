@@ -1,8 +1,7 @@
 /**
  * @file brand.css
  * @description Éléments de la charte graphique (`charte_graphique/`) dans le
- * site : monogramme TK, filigrane, sceau, pictogrammes, marque carrée des
- * surtitres et bandeau encre.
+ * site : monogramme TK, sceau, pictogrammes et marque carrée des surtitres.
  *
  * @architecture
  * Les dessins sont des fichiers de `public/brand/`, téléchargés une seule
@@ -12,9 +11,7 @@
  * versions, et sans alourdir le HTML de ses 30 Ko de tracé.
  *
  * Les règles de la charte sont tenues ici, et non dans chaque composant :
- *  - le filigrane reste sous 8 % d'opacité et ne passe jamais sous le logo ;
- *  - le bleu tampon ne se pose jamais sur l'encre (contraste 2,2:1) : sur le
- *    bandeau encre, l'action principale prend le papier ;
+ *  - le filigrane reste sous 8 % d'opacité et ne passe jamais sous un texte ;
  *  - Bodoni Moda (`font-accent`) n'apparaît qu'à 24 px et plus.
  *
  * Feuille non « layered » : elle passe après les utilitaires Tailwind.
@@ -110,116 +107,6 @@
   rotate: -12deg;
 }
 
-/* ── Filigrane ─────────────────────────────────────────────────────────────
-   Le monogramme répété en quinconce, fondu vers la gauche : il occupe un tiers
-   de la surface au plus et laisse le texte sur un fond calme. */
-.kt-fili {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: min(42rem, 55%);
-  pointer-events: none;
-  background-color: currentColor;
-  opacity: 0.06;
-  -webkit-mask: url('/brand/filigrane.svg') 0 0 / 100px 124px repeat, linear-gradient(90deg, transparent, #000 70%);
-  -webkit-mask-composite: source-in;
-  mask: url('/brand/filigrane.svg') 0 0 / 100px 124px repeat, linear-gradient(90deg, transparent, #000 70%);
-  mask-composite: intersect;
-}
-
-/* Sur une colonne, le texte occupe toute la largeur : le filigrane se replie
-   dans le coin supérieur droit, fondu vers le bas et vers la gauche, pour ne
-   jamais passer sous un paragraphe (règle de la charte). */
-@media (max-width: 63.99rem) {
-  .kt-fili {
-    inset: 0 0 auto auto;
-    width: 48%;
-    height: 9rem;
-    -webkit-mask: url('/brand/filigrane.svg') 0 0 / 100px 124px repeat, radial-gradient(120% 100% at 100% 0, #000 30%, transparent 75%);
-    -webkit-mask-composite: source-in;
-    mask: url('/brand/filigrane.svg') 0 0 / 100px 124px repeat, radial-gradient(120% 100% at 100% 0, #000 30%, transparent 75%);
-    mask-composite: intersect;
-  }
-}
-
-/* ── Bandeau encre (bloc de contact) ───────────────────────────────────────
-   Le seul aplat sombre du thème clair : il clôt la page comme le verso d'une
-   carte de visite. En thème sombre, l'encre se confondrait avec le fond : le
-   bandeau devient une surface levée, bordée d'un filet. */
-.kt-band {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--ds-ink);
-  color: #fbfbf8;
-}
-.dark .kt-band {
-  background: var(--ds-surface);
-  color: var(--ds-ink);
-  border-block: 1px solid var(--ds-line);
-}
-.kt-band .kt-fili {
-  z-index: -1;
-  color: #ffffff;
-}
-.kt-band-overline {
-  color: rgb(251 251 248 / 0.72);
-}
-/* Sur l'encre, le carré du surtitre prend la souche (12,7:1) : le bleu tampon
-   y tomberait à 2,2:1, ce que la charte interdit. */
-.kt-band .kt-mark::before {
-  background: var(--ds-stub);
-}
-.dark .kt-band .kt-mark::before {
-  background: var(--ds-brand);
-}
-.kt-band-lead {
-  color: rgb(251 251 248 / 0.82);
-}
-.dark .kt-band-overline,
-.dark .kt-band-lead {
-  color: var(--ds-ink-soft);
-}
-
-/* Action principale du bandeau : papier sur encre (17,5:1), puis bleu de nuit
-   sur la surface sombre (8,7:1). Même gabarit que le bouton principal. */
-.kt-band-primary {
-  background: #fbfbf8;
-  color: #11161d;
-}
-.dark .kt-band-primary {
-  background: var(--ds-brand);
-  color: var(--ds-brand-ink);
-}
-
-/* Liens secondaires du bandeau : filet clair, soulignement qui s'affirme. */
-.kt-band-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid rgb(251 251 248 / 0.4);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: inherit;
-  transition: border-color var(--motion-fast) ease;
-}
-.kt-band-link:hover {
-  border-color: currentColor;
-}
-.dark .kt-band-link {
-  border-color: var(--ds-line-strong);
-}
-.dark .kt-band-link:hover {
-  border-color: var(--ds-brand-text);
-  color: var(--ds-brand-text);
-}
-.kt-band :focus-visible {
-  outline-color: #fbfbf8;
-}
-.dark .kt-band :focus-visible {
-  outline-color: var(--ds-focus);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .kt-seal,
   .kt-seal:hover {
@@ -231,7 +118,6 @@
 /* Écrans à contraste forcé : les masques n'ont pas de sens, ils disparaissent. */
 @media (forced-colors: active) {
   .kt-watermark,
-  .kt-fili,
   .kt-seal,
   .kt-mark::before {
     display: none;

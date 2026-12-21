@@ -14,7 +14,6 @@ import { Link } from '@/i18n/navigation';
 import { PROJECTS } from '@/lib/data/projects';
 import { CONTACT, CV_PATH } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
-import ContactCta from '@/components/sections/ContactCta';
 import ContactIcon from '@/components/ui/ContactIcon';
 import PageHeader from '@/components/ui/PageHeader';
 import { BUTTON_PRIMARY, LINK_SECONDARY } from '@/components/ui/styles';
@@ -52,8 +51,7 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
  * - `CareerLedger`          — le parcours présenté comme un registre comptable ;
  * - `MethodSection`         — la méthode de travail ;
  * - `ProfileSection`        — le profil détaillé ;
- * - `RecommendationsSection`— les recommandations reçues ;
- * - `ContactCta`            — l'appel à l'action final.
+ * - `RecommendationsSection`— les recommandations reçues.
  *
  * @param params - Promesse contenant la langue issue de l'URL.
  */
@@ -113,7 +111,6 @@ export default async function AboutPage({ params }: LocaleParams) {
       <MethodSection />
       <ProfileSection />
       <RecommendationsSection />
-      <ContactCta />
     </>
   );
 }

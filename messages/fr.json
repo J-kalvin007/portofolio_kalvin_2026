@@ -281,14 +281,6 @@
     },
     "messageSummary": "Vous préférez écrire directement ?"
   },
-  "contact_cta": {
-    "overline": "Contact",
-    "title": "Un projet, un poste ou une question ?",
-    "description": "Écrivez-moi ou réservez un créneau.",
-    "email": "Écrire un e-mail",
-    "form": "Ouvrir le formulaire",
-    "cv": "Télécharger mon CV"
-  },
   "notfound": {
     "code": "404",
     "title": "Cette page n’existe pas",

@@ -521,7 +521,6 @@ visuel** — c'est lui, et lui seul, qui empêche le flash blanc. Le store zusta
 │   ├── architecture/               schéma d'architecture : SVG serveur + animation CSS
 │   ├── layout/                     navigation, pied de page, logotype, thème, erreurs
 │   ├── project/                    billets, cartes, modale, scène, carrousel, galerie, visionneuse
-│   ├── sections/ContactCta.tsx     bloc d'appel au contact, partagé par deux pages
 │   ├── ui/                         primitives : en-têtes, flèche, heure locale, logos
 │   └── visual/                     moteur visuel côté page : feuille injectée, lumières,
 │                                   éclairage des boutons, porte d'entrée de la régie
@@ -558,7 +557,7 @@ visuel** — c'est lui, et lui seul, qui empêche le flash blanc. Le store zusta
 
 ### 🏠 Accueil — `app/[locale]/page.tsx`
 
-Composant serveur. Compose **cinq sections** de `components/HomeSections.tsx` :
+Composant serveur. Compose **quatre sections** de `components/HomeSections.tsx` :
 
 | # | Section | Contenu |
 | :---: | --- | --- |
@@ -566,7 +565,6 @@ Composant serveur. Compose **cinq sections** de `components/HomeSections.tsx` :
 | 2 | **Projets** | Les projets phares en `ProjectTicket` (variante `summary`), puis les autres en lignes de reçu dépliables (`<details>`), chacune avec son billet complet et son schéma |
 | 3 | **Relevé de compétences** | Les 23 technologies groupées par usage, chacune avec son logo et le **nombre de projets qui l'emploient** — compté, pas écrit (`TECH_USAGE`) |
 | 4 | **Parcours** | Expérience et formation, en deux colonnes |
-| 5 | **Contact** | `components/sections/ContactCta` |
 
 ### 💼 Projets — `app/[locale]/projets/page.tsx`
 

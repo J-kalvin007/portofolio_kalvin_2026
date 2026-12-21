@@ -15,7 +15,6 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { resolveLocale, type LocaleParams } from '@/i18n/params';
 import { pageMetadata } from '@/lib/seo';
-import ContactCta from '@/components/sections/ContactCta';
 import TechIconSprite from '@/components/ui/TechIconSprite';
 import { CareerSection, HeroSection, ProjectsSection, StackSection } from './components/HomeSections';
 // Feuille de style propre à l'accueil : importée ici (et non dans le layout)
@@ -58,8 +57,7 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
  * 1. `HeroSection`     — qui je suis, en une phrase, avec le reçu de profil ;
  * 2. `ProjectsSection` — les projets mis en avant, sous forme de billets ;
  * 3. `StackSection`    — le relevé des technologies maîtrisées ;
- * 4. `CareerSection`   — le parcours, résumé ;
- * 5. `ContactCta`      — l'appel à l'action final vers la page Contact.
+ * 4. `CareerSection`   — le parcours, résumé.
  *
  * @param params - Promesse contenant la langue issue de l'URL.
  */
@@ -84,7 +82,6 @@ export default async function HomePage({ params }: LocaleParams) {
       <ProjectsSection />
       <StackSection />
       <CareerSection />
-      <ContactCta />
     </>
   );
 }

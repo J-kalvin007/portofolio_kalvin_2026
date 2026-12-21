@@ -281,14 +281,6 @@
     },
     "messageSummary": "Prefer to write directly?"
   },
-  "contact_cta": {
-    "overline": "Contact",
-    "title": "A project, a position or a question?",
-    "description": "Send me a message or book a time.",
-    "email": "Send an email",
-    "form": "Open the contact form",
-    "cv": "Download my CV"
-  },
   "notfound": {
     "code": "404",
     "title": "This page does not exist",

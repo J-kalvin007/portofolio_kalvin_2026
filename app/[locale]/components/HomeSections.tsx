@@ -13,7 +13,6 @@
  *  2. Projets + schémas    — client (1 min) puis développeur (5 min)
  *  3. Relevé de compétences — mots-clés, adossés aux projets réels
  *  4. Parcours             — expérience et formation
- *  5. Contact              — trois manières d'agir (components/sections/ContactCta)
  */
 
 import { useTranslations } from 'next-intl';
