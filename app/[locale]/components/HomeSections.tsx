@@ -20,6 +20,9 @@ import { Link } from '@/i18n/navigation';
 import { FEATURED_PROJECTS, PROJECTS, TECH_USAGE } from '@/lib/data/projects';
 import { SKILLS, type SkillCategory } from '@/lib/data/skills';
 import { CV_PATH } from '@/lib/site';
+
+/** Projets dont le produit tourne réellement, à une adresse publique. */
+const LIVE_COUNT = PROJECTS.filter((project) => project.liveUrl).length;
 import { padNumber } from '@/lib/format';
 import ProjectTicket from '@/components/project/ProjectTicket';
 import Arrow from '@/components/ui/Arrow';
@@ -49,7 +52,9 @@ export function HeroSection() {
   return (
     // `aria-labelledby` relie la section à son titre : les lecteurs d'écran
     // l'annoncent comme une région nommée, navigable au clavier.
-    <section aria-labelledby="home-title" className="relative isolate border-b border-line">
+    <section aria-labelledby="home-title" className="relative isolate overflow-x-clip border-b border-line">
+      {/* `overflow-x-clip` : la lueur derrière le reçu déborde de sa colonne ;
+          coupée par la section, elle ne peut jamais élargir la page. */}
       {/* Monogramme monumental de la charte, en filigrane derrière le reçu.
           Calque coupé à la section : aucun défilement horizontal possible. */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
@@ -63,7 +68,11 @@ export function HeroSection() {
           <p className={OVERLINE}>{t('overline')}</p>
           {/* `text-balance` répartit les mots équitablement entre les lignes
               du titre, pour éviter un mot orphelin sur la dernière. */}
-          <h1 id="home-title" className="text-title font-bold text-balance text-ink">{t('title')}</h1>
+          {/* Le mot clé du titre (`<accent>` dans les traductions) passe en
+              Bodoni Moda italique, la police d'accent de la charte. */}
+          <h1 id="home-title" className="text-title font-bold text-balance text-ink">
+            {t.rich('title', { accent: (chunks) => <em className="hm-accent">{chunks}</em> })}
+          </h1>
           {/* `max-w-[46ch]` : environ 46 caractères par ligne, longueur
               confortable pour la lecture. */}
           <p className="max-w-[46ch] text-lead text-pretty text-ink-soft">{t('lead')}</p>
@@ -75,6 +84,28 @@ export function HeroSection() {
             {/* Téléchargement direct du CV au format PDF. */}
             <a href={CV_PATH} download className={LINK_SECONDARY}>{t('ctaCv')}</a>
           </div>
+
+          {/* Bande de preuves : chaque chiffre est compté dans les données
+              (lib/data/projects.ts), comme le reçu à côté — jamais écrit à la main. */}
+          <dl className="hm-facts" aria-label={t('facts.label')}>
+            <div>
+              <dt>{t('facts.projects', { count: PROJECTS.length })}</dt>
+              <dd>{padNumber(PROJECTS.length)}</dd>
+            </div>
+            <div>
+              <dt>{t('facts.live')}</dt>
+              <dd>{padNumber(LIVE_COUNT)}</dd>
+            </div>
+            <div>
+              <dt>{t('facts.techs')}</dt>
+              <dd>{TECH_USAGE.size}</dd>
+            </div>
+            <div>
+              <dt>{t('facts.base')}</dt>
+              {/* Lomé est à UTC+0 toute l'année (pas d'heure d'été), comme sur le reçu. */}
+              <dd className="hm-facts-text">UTC+0</dd>
+            </div>
+          </dl>
         </div>
         {/* Colonne droite : le reçu du profil (passe sous le texte sur mobile). */}
         <ProfileReceipt />

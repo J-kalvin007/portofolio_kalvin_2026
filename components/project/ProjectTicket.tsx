@@ -34,6 +34,7 @@ import { useMessages, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { PROJECTS, projectAnchor, repositoryUrl, type Project } from '@/lib/data/projects';
 import { padNumber } from '@/lib/format';
+import { barcodeBars } from '@/lib/barcode';
 import ArchitectureDiagram from '@/components/architecture/ArchitectureDiagram';
 import Arrow from '@/components/ui/Arrow';
 import TechIcon from '@/components/ui/TechIcon';
@@ -52,37 +53,6 @@ interface ProjectTicketProps {
 
 /** Largeur du code-barres, en unités de son `viewBox`. */
 const BARCODE_WIDTH = 120;
-
-/**
- * Barres du code-barres d'un projet, tirées de son identifiant.
- *
- * Un générateur pseudo-aléatoire semé par le texte (FNV-1a, puis xorshift) :
- * le même projet produit toujours le même dessin, au serveur comme à chaque
- * build — `Math.random()` changerait le billet à chaque déploiement. Les
- * barres alternent trois épaisseurs et deux espacements, comme un vrai code.
- */
-function barcodeBars(seed: string): { x: number; width: number }[] {
-  let state = 2166136261;
-  for (const char of seed) {
-    state = Math.imul(state ^ char.charCodeAt(0), 16777619) >>> 0;
-  }
-  const next = () => {
-    state ^= state << 13;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    return (state >>> 0) / 4294967296;
-  };
-
-  const bars: { x: number; width: number }[] = [];
-  let x = 0;
-  while (x < BARCODE_WIDTH) {
-    const width = 1 + Math.floor(next() * 3);
-    if (x + width > BARCODE_WIDTH) break;
-    bars.push({ x, width });
-    x += width + 1 + Math.floor(next() * 2);
-  }
-  return bars;
-}
 
 /**
  * Billet d'un projet, en deux parties côte à côte comme un vrai billet :
@@ -130,7 +100,7 @@ export default function ProjectTicket({ project, variant = 'summary', headingLev
   const meta = [t(`categories.${project.category}`), domain, project.year].filter(Boolean).join(' · ');
 
   // Code-barres et référence imprimée dessous : purement décoratifs.
-  const bars = barcodeBars(project.slug);
+  const bars = barcodeBars(project.slug, BARCODE_WIDTH);
   const reference = ['KT', project.year, padNumber(number)].filter(Boolean).join(' · ');
 
   return (

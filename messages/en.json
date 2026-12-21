@@ -430,10 +430,17 @@
   },
   "home": {
     "overline": "Software engineer · full-stack, backend & mobile",
-    "title": "I design and ship software that businesses actually use..",
+    "title": "I design and ship <accent>software</accent> that businesses actually use.",
     "lead": "I build web and mobile applications for concrete business needs: selling products, managing orders, selling tickets, tracking field operations or bringing business data into one place. I work across the frontend, backend and APIs, and I also handle deployment and the production environment.",
     "ctaProjects": "See the projects",
     "ctaCv": "Download my CV (PDF)",
+    "facts": {
+      "label": "Key figures",
+      "projects": "{count, plural, one {project shipped} other {projects shipped}}",
+      "live": "in production",
+      "techs": "technologies used",
+      "base": "Lomé, Togo"
+    },
     "receipt": {
       "label": "At a glance",
       "role": "Full-stack & mobile software engineer",

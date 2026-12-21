@@ -431,10 +431,17 @@
   },
   "home": {
     "overline": "Ingénieur logiciel · full-stack, backend et mobile",
-    "title": "Je conçois et mets en production des logiciels qui font tourner les entreprises.",
+    "title": "Je conçois et mets en production des <accent>logiciels</accent> qui font tourner les entreprises.",
     "lead": "Je construis des applications web et mobiles pour des besoins métier concrets : vendre des produits, gérer des commandes, vendre des billets, suivre des opérations agricoles ou centraliser des données. Je développe le frontend, le backend et les API, puis je prends aussi en charge le déploiement et l’environnement de production.",
     "ctaProjects": "Voir les projets",
     "ctaCv": "Télécharger mon CV (PDF)",
+    "facts": {
+      "label": "Chiffres clés",
+      "projects": "{count, plural, one {projet livré} other {projets livrés}}",
+      "live": "en production",
+      "techs": "technologies employées",
+      "base": "Lomé, Togo"
+    },
     "receipt": {
       "label": "En bref",
       "role": "Ingénieur logiciel full-stack et mobile",
