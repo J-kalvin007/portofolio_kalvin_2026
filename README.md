@@ -2,32 +2,48 @@
 
 <div align="center">
 
-<img src="public/icon.png" alt="Monogramme de Kalvin Takoudjou" width="112" height="112" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.svg" />
+  <img src=".github/readme/banner-light.svg" alt="Kalvin Takoudjou — Ingénieur logiciel full-stack, backend et mobile. Du besoin métier au logiciel en production." width="100%" />
+</picture>
 
-# Portfolio — Kalvin Takoudjou
+# Portfolio & documentation technique
 
-**Ingénieur logiciel full-stack · backend & mobile · Lomé, Togo**
-
-*Neuf projets livrés, chacun avec son schéma d'architecture animé — un parcours, une méthode,
+*Huit projets livrés, chacun avec son schéma d'architecture animé — un parcours, une méthode,
 et une prise de rendez-vous branchée sur un agenda réel. Bilingue français / anglais.*
 
 <br />
 
-[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Next.js](https://img.shields.io/badge/Next.js-16-11161D?style=for-the-badge&labelColor=11161D&logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-11161D?style=for-the-badge&labelColor=11161D&logo=react&logoColor=61DAFB)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-11161D?style=for-the-badge&labelColor=11161D&logo=typescript&logoColor=3178C6)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-11161D?style=for-the-badge&labelColor=11161D&logo=tailwindcss&logoColor=06B6D4)](https://tailwindcss.com)
 <br />
-[![next-intl](https://img.shields.io/badge/next--intl-FR%20%C2%B7%20EN-7C3AED?style=for-the-badge)](https://next-intl.dev)
-[![Node.js](https://img.shields.io/badge/Node.js-24-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
-[![Docker](https://img.shields.io/badge/Docker-pr%C3%AAt-2496ED?style=for-the-badge&logo=docker&logoColor=white)](#deploiement)
-[![Vercel](https://img.shields.io/badge/Vercel-en%20ligne-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://kalvin.dealandconsulting.com)
+[![next-intl](https://img.shields.io/badge/next--intl-FR%20%C2%B7%20EN-1F3BCC?style=for-the-badge&labelColor=11161D)](https://next-intl.dev)
+[![Node.js](https://img.shields.io/badge/Node.js-24-1F3BCC?style=for-the-badge&labelColor=11161D&logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Docker](https://img.shields.io/badge/Docker-pr%C3%AAt-1F3BCC?style=for-the-badge&labelColor=11161D&logo=docker&logoColor=white)](#deploiement)
+[![Charte graphique](https://img.shields.io/badge/Charte-13%20planches-F0D861?style=for-the-badge&labelColor=11161D)](./charte_graphique)
 
 <br />
 
-### [🌐 Voir le site en ligne](https://kalvin.dealandconsulting.com)
+<table>
+<tr>
+<td align="center">
 
-[Démarrer](#demarrer) &nbsp;·&nbsp; [Architecture](#architecture) &nbsp;·&nbsp; [La régie](#moteur-visuel) &nbsp;·&nbsp; [Recettes](#recettes) &nbsp;·&nbsp; [Déploiement](#deploiement) &nbsp;·&nbsp; [Pièges connus](#pieges)
+**[🌐 Voir le site en ligne](https://kalvin.dealandconsulting.com)**
+<br /><sub>kalvin.dealandconsulting.com</sub>
+
+</td>
+<td align="center">
+
+**[🎨 Lire la charte graphique](./charte_graphique/Charte%20graphique%20Kalvin%20Takoudjou.pdf)**
+<br /><sub>livret A4 · 13 planches</sub>
+
+</td>
+</tr>
+</table>
+
+[Démarrer](#demarrer) &nbsp;·&nbsp; [Architecture](#architecture) &nbsp;·&nbsp; [Identité visuelle](#design-system) &nbsp;·&nbsp; [La régie](#moteur-visuel) &nbsp;·&nbsp; [Recettes](#recettes) &nbsp;·&nbsp; [Déploiement](#deploiement) &nbsp;·&nbsp; [Pièges connus](#pieges)
 
 </div>
 
@@ -38,7 +54,7 @@ et une prise de rendez-vous branchée sur un agenda réel. Bilingue français / 
 > d'administration protégée — la _régie_ —, sans toucher au code ni redéployer.**
 > Éteint (son état par défaut), ce moteur visuel n'ajoute strictement rien à la page.
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 ## 📊 En un coup d'œil
 
@@ -46,7 +62,7 @@ et une prise de rendez-vous branchée sur un agenda réel. Bilingue français / 
 
 | 🗂️ Pages | 🌍 Langues | 💼 Projets | 🧰 Technologies | 🎛️ Réglages visuels | 🧪 Vérifications |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **4** publiques + **1** régie | **2** · FR / EN | **9** livrés | **23** · 5 groupes | **33** · 14 motifs · 6 préréglages | **356** de bout en bout |
+| **4** publiques + **1** régie | **2** · FR / EN | **8** livrés | **23** · 5 groupes | **33** · 14 motifs · 6 préréglages | **356** de bout en bout |
 
 </div>
 
@@ -57,7 +73,8 @@ et une prise de rendez-vous branchée sur un agenda réel. Bilingue français / 
 | 📅 **Rendez-vous** | Les créneaux sont lus dans Google Agenda et l'événement y est inscrit — **sans base de données**. |
 | 🎛️ **Régie** | Un mot de passe vérifié par le serveur, une publication qui s'applique **à la visite suivante**. |
 | 🛡️ **Sécurité** | CSP stricte, quotas par IP, validation Zod côté serveur, session signée HMAC. |
-| 📏 **Taille** | ≈ 20 800 lignes de TypeScript, TSX et CSS — **chaque fichier commenté en français**. |
+| 📏 **Taille** | ≈ 22 900 lignes de TypeScript, TSX et CSS — **chaque fichier commenté en français**. |
+| 🎨 **Identité** | Une [charte graphique](#design-system) complète : monogramme, palette, Poppins et Bodoni Moda, 16 pictogrammes, sceau, motif — appliquée au site. |
 
 <br />
 
@@ -85,7 +102,7 @@ et une prise de rendez-vous branchée sur un agenda réel. Bilingue français / 
 8. [Les composants](#composants)
 9. [Les modules](#modules)
 10. [Les API](#api)
-11. [Le système de design](#design-system)
+11. [Identité visuelle et design](#design-system)
 12. [Les données](#donnees)
 
 </td>
@@ -112,7 +129,7 @@ et une prise de rendez-vous branchée sur un agenda réel. Bilingue français / 
 
 <br />
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ -->
 <!--                              I · DÉCOUVRIR                               -->
@@ -124,8 +141,8 @@ et une prise de rendez-vous branchée sur un agenda réel. Bilingue français / 
 
 | | Page | Adresse | Ce qu'on y trouve |
 | :---: | --- | --- | --- |
-| 🏠 | **Accueil** | `/fr` · `/en` | Reçu du profil, trois projets phares en billets, les autres en lignes dépliables, relevé de compétences, parcours, appel au contact |
-| 💼 | **Projets** | `/fr/projets` | Grille de neuf cartes qui **se désintègrent** au clic, sommaire à aperçus, filtre par catégorie, et une **modale plein écran** par projet (pluies de texte et de logos, carrousel de captures, dossier complet, schéma d'architecture) |
+| 🏠 | **Accueil** | `/fr` · `/en` | Reçu du profil sur le monogramme en filigrane, quatre projets phares en billets, les autres en lignes dépliables, relevé de compétences, parcours |
+| 💼 | **Projets** | `/fr/projets` | Grille de huit cartes qui **se désintègrent** au clic, sommaire à aperçus, filtre par catégorie, et une **modale plein écran** par projet (pluies de texte et de logos, carrousel de captures, dossier complet, schéma d'architecture) |
 | 👤 | **À propos** | `/fr/propos` | Fiche d'identité avec **portrait agrandissable en plein écran**, registre du parcours, quatre principes de méthode, langues / atouts / centres d'intérêt, recommandations |
 | ✉️ | **Contact** | `/fr/contact` | **Prise de rendez-vous** (calendrier, créneaux libres, formulaire) et, replié dessous, le formulaire de message |
 | 🎛️ | **Régie** | `/regie` | **Page d'administration**, absente de tout menu et jamais indexée : un écran de mot de passe, puis le réglage du motif du fond, des lumières et de l'éclairage des boutons, avec aperçu en direct |
@@ -157,7 +174,7 @@ en CSS : aucun calcul dans le navigateur.
 
 #### 🪟 La modale des projets
 Son état vit **dans l'adresse** (`#projet-…`) : un projet se partage par un lien, le bouton
-« retour » la referme, et les neuf dossiers sont dans le HTML — **indexables et lisibles sans
+« retour » la referme, et les huit dossiers sont dans le HTML — **indexables et lisibles sans
 JavaScript**.
 
 </td>
@@ -174,7 +191,7 @@ configuration, il continue de fonctionner en mode « demande », et l'e-mail par
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="demarrer"></a>
 
@@ -249,7 +266,7 @@ Ce que vous y publiez est enregistré dans `.data/visual-config.json` (ignoré p
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="variables"></a>
 
@@ -362,7 +379,7 @@ par jour). L'intégration Upstash du tableau de bord Vercel pose `KV_REST_API_UR
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ -->
 <!--                             II · COMPRENDRE                              -->
@@ -453,14 +470,14 @@ visuel** — c'est lui, et lui seul, qui empêche le flash blanc. Le store zusta
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="structure"></a>
 
 ## 🗂️ 5 · Structure des dossiers
 
 > [!NOTE]
-> Ordre de grandeur : **≈ 20 800 lignes** de TypeScript, TSX et CSS, dont **≈ 4 800** pour le
+> Ordre de grandeur : **≈ 22 900 lignes** de TypeScript, TSX et CSS, dont **≈ 4 800** pour le
 > moteur visuel et la régie (`lib/visual`, `components/visual`, `app/regie`, `app/api/regie`).
 
 ```text
@@ -470,6 +487,7 @@ visuel** — c'est lui, et lui seul, qui empêche le flash blanc. Le store zusta
 │   ├── layout.tsx                  enveloppe racine vide (voir Architecture)
 │   ├── globals.css                 base : police, défilement, sélection, guillemets, MOTIF DE FOND
 │   ├── design-system.css           valeurs clair/sombre + rôles Tailwind (@theme)
+│   ├── brand.css                   éléments de la charte : monogramme, sceau, pictogrammes (kt-)
 │   ├── not-found.tsx               404 hors contexte de langue (document complet)
 │   ├── global-error.tsx            panne totale (document complet)
 │   ├── robots.ts · sitemap.ts      fichiers d'indexation, construits depuis lib/site.ts
@@ -521,7 +539,7 @@ visuel** — c'est lui, et lui seul, qui empêche le flash blanc. Le store zusta
 │   ├── architecture/               schéma d'architecture : SVG serveur + animation CSS
 │   ├── layout/                     navigation, pied de page, logotype, thème, erreurs
 │   ├── project/                    billets, cartes, modale, scène, carrousel, galerie, visionneuse
-│   ├── ui/                         primitives : en-têtes, flèche, heure locale, logos
+│   ├── ui/                         primitives : en-têtes, flèche, heure locale, logos, pictogrammes
 │   └── visual/                     moteur visuel côté page : feuille injectée, lumières,
 │                                   éclairage des boutons, porte d'entrée de la régie
 │
@@ -538,9 +556,12 @@ visuel** — c'est lui, et lui seul, qui empêche le flash blanc. Le store zusta
 │
 ├── 📁 hooks/useClientSnapshot.ts   lecture sans écart d'hydratation
 ├── 📁 i18n/                        routing, navigation, requête, résolution des paramètres
-├── 📁 messages/                    fr.json · en.json — ≈ 430 textes par langue, 18 espaces de noms
+├── 📁 messages/                    fr.json · en.json — ≈ 420 textes par langue, 17 espaces de noms
 ├── 📁 types/i18n.types.ts          typage des traductions + garde de parité
-├── 📁 public/                      images des projets, portrait, logo, CV, pictogrammes SVG
+├── 📁 public/                      images des projets, portrait, logo, CV, icônes de la charte,
+│                                   brand/ (monogramme, sceau, filigrane, sprite de pictogrammes)
+├── 📁 charte_graphique/            🎨 LA CHARTE : livret HTML + PDF, logos, motifs, polices, jetons
+├── 📁 .github/readme/              bannière, séparateur et nuancier de ce README
 ├── proxy.ts                        détection de langue (ex-middleware) ; ignore /api et /regie
 ├── next.config.ts                  en-têtes, cache, moteur d'images, forme du build
 └── .data/visual-config.json        réglages publiés par la régie sans stockage distant —
@@ -549,7 +570,7 @@ visuel** — c'est lui, et lui seul, qui empêche le flash blanc. Le store zusta
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="pages"></a>
 
@@ -580,7 +601,7 @@ année, capture, résumé, description longue, captures, stack, liens) et un **d
 > [!NOTE]
 > **Points structurants**
 > - L'état ouvert est lu dans l'adresse par `useSyncExternalStore` — aucun écart d'hydratation, aucun `setState` dans un effet.
-> - Les neuf dossiers sont **dans le HTML**, masqués par une classe (jamais par l'attribut `hidden`, voir [Pièges connus](#pieges)). Sans JavaScript, l'ancre d'une carte les révèle en pleine page (`:target`).
+> - Les huit dossiers sont **dans le HTML**, masqués par une classe (jamais par l'attribut `hidden`, voir [Pièges connus](#pieges)). Sans JavaScript, l'ancre d'une carte les révèle en pleine page (`:target`).
 > - La scène n'est montée que pour le projet ouvert : **aucune capture d'un projet fermé n'est téléchargée**.
 
 ### 👤 À propos — `app/[locale]/propos/page.tsx`
@@ -644,7 +665,7 @@ pas dans `messages/`. C'est un outil réservé au propriétaire du site.
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="moteur-visuel"></a>
 
@@ -763,7 +784,7 @@ cache** (`visual-config`). Publier invalide cette étiquette ; la visite suivant
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ -->
 <!--                             III · RÉFÉRENCE                              -->
@@ -803,7 +824,7 @@ cache** (`visual-config`). Publier invalide cette étiquette ; la visite suivant
 | --- | --- |
 | `Navbar.tsx` | Barre fixe, menu mobile en lignes de reçu |
 | `Footer.tsx` | Pied de page — **reste serveur**, avec un seul îlot de quelques lignes : `SecretTrigger`, autour du logotype |
-| `Logotype.tsx` | Bord perforé d'un ticket + nom en en-tête de journal |
+| `Logotype.tsx` | Monogramme TK de la charte, bord perforé d'un ticket et nom en en-tête de journal |
 | `ThemeToggle.tsx` · `ThemeInitializer.tsx` | Préférence de thème |
 | `StructuredData.tsx` | Données structurées JSON-LD |
 | `pageErreur.tsx` | Le billet refusé des écrans 404 et d'erreur |
@@ -816,6 +837,7 @@ cache** (`visual-config`). Publier invalide cette étiquette ; la visite suivant
 | `Arrow.tsx` · `LocalTime.tsx` | Flèche · heure de Lomé |
 | `TechIcon.tsx` · `TechIconSprite.tsx` | Logos des technologies (symboles SVG réutilisés) |
 | `ContactIcon.tsx` | Pictogrammes des coordonnées |
+| `Picto.tsx` | Les 16 pictogrammes de la charte, appelés depuis le sprite `public/brand/pictogrammes.svg` |
 | `styles.ts` | Recettes de classes partagées : `BUTTON_PRIMARY`, `CONTAINER`, `FOCUS_RING`… |
 | `receipt.css` | La ligne de reçu, primitive partagée par quatre pages |
 
@@ -836,7 +858,7 @@ La partie du moteur visuel qui vit dans la page. **Tout le calcul est dans `lib/
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="modules"></a>
 
@@ -848,7 +870,7 @@ La partie du moteur visuel qui vit dans la page. **Tout le calcul est dans `lib/
 | --- | --- | --- |
 | `lib/site.ts` | `SITE_URL`, `SITE_NAME`, `SITE_LOCALES`, `SITE_ROUTES`, `CONTACT`, `CV_PATH`, `SOCIAL_LINKS`, `CONTENT_LAST_MODIFIED` | **Source unique** de l'identité du site. L'URL était autrefois redéclarée dans trois fichiers, avec trois replis différents |
 | `lib/seo.ts` | `pageMetadata`, `SHARE_IMAGE`, `TITLE_TEMPLATE`, `OPEN_GRAPH_LOCALES` | Métadonnées complètes d'une page : canonique, `hreflang`, OpenGraph, carte X |
-| `lib/data/projects.ts` | `PROJECTS`, `FEATURED_PROJECTS`, `PROJECT_CATEGORIES`, `TECH_USAGE`, `projectAnchor`, `repositoryUrl` | Les neuf projets. `repositoryUrl` n'affiche un lien « Code source » que s'il désigne un vrai dépôt |
+| `lib/data/projects.ts` | `PROJECTS`, `FEATURED_PROJECTS`, `PROJECT_CATEGORIES`, `TECH_USAGE`, `projectAnchor`, `repositoryUrl` | Les huit projets. `repositoryUrl` n'affiche un lien « Code source » que s'il désigne un vrai dépôt |
 | `lib/data/architectures.ts` | `ARCHITECTURES` | Un schéma par projet : composants, liaisons, zones |
 | `lib/data/skills.ts` | `SKILLS` | 23 technologies en 5 groupes d'usage |
 | `lib/architecture/layout.ts` | `layoutArchitecture`, `VIEW_WIDTH` | Géométrie pure : place les boîtes, trace les liaisons orthogonales, calcule les zones |
@@ -882,14 +904,14 @@ La partie du moteur visuel qui vit dans la page. **Tout le calcul est dans `lib/
 | Module | Exports principaux | Rôle |
 | --- | --- | --- |
 | `lib/useTheme.ts` | `useThemeStore`, `useTheme`, `useThemeInit`, `useLanguage` | Préférence clair / sombre / système |
-| `lib/fonts.ts` | `poppins`, `poppinsItalic`, `fontVariables` | **Poppins, seule police du site**, auto-hébergée |
+| `lib/fonts.ts` | `poppins`, `poppinsItalic`, `bodoniModa`, `fontVariables` | **Poppins** partout, **Bodoni Moda** en accent (citations), auto-hébergées |
 | `lib/format.ts` · `lib/html-escape.ts` · `lib/theme-preference.ts` | `padNumber`, `escapeHtml`, `readPrefersDarkTheme` | Utilitaires |
 | `hooks/useClientSnapshot.ts` | `useClientSnapshot`, `useIsClient` | Lire une valeur du navigateur **sans écart d'hydratation ni rendu supplémentaire** |
 | `i18n/` | `routing`, `navigation`, `request`, `resolveLocale` | Configuration next-intl |
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="api"></a>
 
@@ -993,11 +1015,82 @@ vigueur, relue sans cache, et le stockage en service (`upstash`, `file` ou `none
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="design-system"></a>
 
-## 🎨 11 · Le système de design
+## 🎨 11 · Identité visuelle et système de design
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charte_graphique/Logos/svg/kalvin_horizontal_negatif.svg" />
+  <img src="charte_graphique/Logos/svg/kalvin_horizontal_encre.svg" alt="Logo de Kalvin Takoudjou : monogramme TK, filet et logotype" width="420" />
+</picture>
+
+</div>
+
+### La charte graphique
+
+Le monogramme **TK** lie les deux initiales : le bras du K naît du fût du T — une seule main, du
+besoin métier au logiciel en production. Autour de lui, le vocabulaire du **reçu** que produisent
+les logiciels de Kalvin : perforation, tampon, dents de scie, conduite de points, grain.
+
+Tout vit dans [`charte_graphique/`](./charte_graphique) : le livret de **13 planches A4**
+([PDF](./charte_graphique/Charte%20graphique%20Kalvin%20Takoudjou.pdf) ·
+[HTML](./charte_graphique/Charte%20graphique%20Kalvin%20Takoudjou.html)), les logos en SVG et PNG,
+les favicons, les motifs, les 16 pictogrammes, les polices et les jetons CSS. Son
+[README](./charte_graphique/README.md) dit quel fichier employer pour quel usage.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/palette-dark.svg" />
+  <img src=".github/readme/palette-light.svg" alt="Palette : Encre #11161D, Papier #FBFBF8, Toile #EEF0EF, Bleu tampon #1F3BCC, Souche #F0D861, Ardoise #3A424D, Graphite #5A636E, Filet #C9CED4" width="100%" />
+</picture>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Typographie**
+
+| Police | Usage |
+| --- | --- |
+| **Poppins** 300 → 800 | Titres, textes, chiffres, interfaces |
+| *Bodoni Moda* | Accroches et citations, **24 px au moins**, jamais en texte courant |
+
+</td>
+<td width="50%" valign="top">
+
+**Règles de couleur**
+
+| Proportion | Contraste |
+| --- | --- |
+| Papier et toile 65 % · encre 25 % | Encre sur papier **17,5:1** |
+| Neutres 6 % · bleu 3 % · souche 1 % | Blanc sur bleu **8,2:1** · bleu sur encre **interdit** (2,2:1) |
+
+</td>
+</tr>
+</table>
+
+#### Ce que la charte apporte au site
+
+| Élément | Où | Comment |
+| --- | --- | --- |
+| **Monogramme TK** | Logotype de la barre et du pied de page | `.lg-mono` : monogramme, perforation et nom, comme le logo horizontal officiel |
+| **Monogramme monumental** | Derrière le reçu de l'accueil et l'en-tête des pages intérieures | `.kt-watermark`, 3,5 à 4,5 % d'opacité, coupé par le bord |
+| **Carré bleu des titres** | Devant chaque surtitre | `kt-mark`, inclus dans la recette `OVERLINE` |
+| **Sceau** | Pied de page | `.kt-seal`, qui pivote d'un cran au survol |
+| **Pictogrammes** | Familles de compétences, principes de méthode | `<Picto name="…" />` |
+| **Bodoni Moda** | Citations des recommandations | `font-accent` |
+| **Icônes** | Onglet, écran d'accueil, application installée | `favicon.ico`, `icon.svg`, `icons/`, `apple-icon.png` |
+
+> [!IMPORTANT]
+> **Les dessins sont des fichiers de `public/brand/`, appliqués en masques CSS** (`app/brand.css`).
+> Leur couleur vient d'un rôle du système de design : le monogramme suit le thème sans exister en
+> deux versions, et ses 30 Ko de tracé sont téléchargés une fois, puis gardés en cache — au lieu
+> d'être recopiés dans le HTML de chaque page.
+
+### Le système de design
 
 `app/design-system.css` déclare deux choses, **dans cet ordre** :
 
@@ -1033,7 +1126,7 @@ fond **d'origine** : la régie peut le remplacer par un autre motif, sans touche
 | `bk-` | rendez-vous | `ft-` | pied de page |
 | `idc-` | fiche d'identité | `err-` | écrans d'erreur |
 | `tk-` | billet | `vx-` | moteur visuel |
-| | | `rg-` | régie |
+| `kt-` | charte graphique | `rg-` | régie |
 
 ### Adaptation aux écrans
 
@@ -1070,7 +1163,7 @@ conteneur là où c'est la place disponible, et non l'écran, qui compte.
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="donnees"></a>
 
@@ -1078,12 +1171,12 @@ conteneur là où c'est la place disponible, et non l'écran, qui compte.
 
 | Fichier | Contenu | Ce qu'une modification change |
 | --- | --- | --- |
-| `lib/data/projects.ts` | 9 projets : slug, clé de traduction, catégorie, captures, stack, liens, année | L'accueil, la page Projets, le reçu du profil, le compteur d'usage des technologies |
-| `lib/data/architectures.ts` | 9 schémas | Le schéma sous chaque projet |
+| `lib/data/projects.ts` | 8 projets : slug, clé de traduction, catégorie, captures, stack, liens, année | L'accueil, la page Projets, le reçu du profil, le compteur d'usage des technologies |
+| `lib/data/architectures.ts` | 8 schémas | Le schéma sous chaque projet |
 | `lib/data/skills.ts` | 23 technologies, 5 groupes | Le relevé de compétences |
 | `components/ui/tech-icons.ts` | 31 tracés d'icônes (**fichier généré**) | Les logos, partout |
 | `components/ui/contact-icons.ts` | 8 tracés : e-mail, téléphone, WhatsApp, LinkedIn, GitHub, épingle, horloge, disponibilité | Les pictogrammes du pied de page, de la fiche de contact, du menu mobile et de la bande de faits |
-| `messages/fr.json` · `en.json` | ≈ 430 textes × 2 langues, 18 espaces de noms | Tous les textes |
+| `messages/fr.json` · `en.json` | ≈ 420 textes × 2 langues, 17 espaces de noms | Tous les textes |
 | `lib/visual/config.ts` | 33 réglages : valeur par défaut, bornes, libellé | La validation, la régie et le rendu en découlent ensemble |
 | `lib/visual/motifs.ts` | 14 formes du fond | Le sélecteur de motif de la régie, et le fond du site |
 | `lib/visual/presets.ts` | 6 préréglages | La section « Préréglages » de la régie |
@@ -1095,7 +1188,7 @@ conteneur là où c'est la place disponible, et non l'écran, qui compte.
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ -->
 <!--                              IV · MAINTENIR                              -->
@@ -1249,7 +1342,7 @@ tant que l'éclairage des boutons est éteint.
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="conventions"></a>
 
@@ -1267,7 +1360,7 @@ tant que l'éclairage des boutons est éteint.
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="pieges"></a>
 
@@ -1337,7 +1430,7 @@ Chacun a coûté du temps ; **ils sont tous documentés à l'endroit du code con
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ -->
 <!--                        V · QUALITÉ & EXPLOITATION                        -->
@@ -1368,7 +1461,7 @@ Sa seule protection réelle est le mot de passe :
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="performance"></a>
 
@@ -1409,7 +1502,7 @@ fichiers n'est chargé par une page publique.
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="accessibilite"></a>
 
@@ -1429,7 +1522,7 @@ fichiers n'est chargé par une page publique.
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="referencement"></a>
 
@@ -1509,7 +1602,7 @@ seule et même entité**, au lieu de trois pages sans rapport.
 
 ### Ce qui reste perfectible
 
-L'image de partage est le monogramme **carré 1080 × 1080**, d'où une carte X au format `summary`.
+L'image de partage est la pastille de la charte (**carré 512 × 512**), d'où une carte X au format `summary`.
 Une image **1200 × 630** permettrait la grande carte (`summary_large_image`), plus visible sur
 LinkedIn et X. Elle demande un visuel dédié : la générer avec `next/og` exigerait un fichier
 Poppins au format TTF ou WOFF, que `next/font/google` ne laisse pas à disposition (il produit du
@@ -1517,7 +1610,7 @@ WOFF2, que le moteur de rendu de `next/og` ne lit pas).
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="deploiement"></a>
 
@@ -1589,7 +1682,7 @@ de vie, sans qu'il faille republier (voir
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <a id="verification"></a>
 
@@ -1603,7 +1696,7 @@ npm run build       # doit finir sans avertissement
 
 Le projet est également couvert par **283 vérifications de bout en bout** exécutées dans un vrai
 Chrome (pages et référencement, sécurité, hydratation React, langues, fonctionnement sans
-JavaScript, configuration de déploiement), plus une validation géométrique des neuf schémas.
+JavaScript, configuration de déploiement), plus une validation géométrique de chaque schéma.
 
 Le moteur visuel et la régie y ajoutent **73 vérifications**, exécutées contre le build de production :
 
@@ -1626,17 +1719,18 @@ Le moteur visuel et la régie y ajoutent **73 vérifications**, exécutées cont
 
 <p align="right"><a href="#top">↑ Retour en haut</a></p>
 
----
+<p align="center"><img src=".github/readme/separateur.svg" alt="" width="100%" /></p>
 
 <div align="center">
 
-<img src="public/icon.png" alt="" width="48" height="48" />
+<img src="charte_graphique/Logos/svg/kalvin_pastille_encre.svg" alt="" width="56" height="56" />
 
-**Kalvin Takoudjou** — Ingénieur logiciel full-stack
+**Kalvin Takoudjou** — Ingénieur logiciel full-stack, backend et mobile
 
 [🌐 Site](https://kalvin.dealandconsulting.com) &nbsp;·&nbsp;
 [💼 LinkedIn](https://www.linkedin.com/in/kalvin-takoudjou-6683a140a) &nbsp;·&nbsp;
-[🐙 GitHub](https://github.com/J-kalvin007)
+[🐙 GitHub](https://github.com/J-kalvin007) &nbsp;·&nbsp;
+[🎨 Charte graphique](./charte_graphique)
 
 <sub>Conçu, développé et documenté à Lomé · Next.js 16 · React 19 · TypeScript · Tailwind CSS 4</sub>
 
