@@ -132,6 +132,10 @@ export default function Footer() {
               <Logotype size="footer" />
             </SecretTrigger>
             <p className="max-w-[34ch] text-caption text-ink-soft max-sm:text-balance">{t('description')}</p>
+            {/* Sceau de la charte graphique : la signature qui clôt le reçu.
+                Décoratif — le nom, la fonction et la ville sont déjà écrits
+                juste au-dessus et dans la colonne Contact. */}
+            <span className="kt-seal mt-3" aria-hidden="true" />
           </div>
 
           {/* Navigation */}

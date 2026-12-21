@@ -34,7 +34,12 @@ interface PageHeaderProps {
  */
 export default function PageHeader({ overline, title, lead, actions, meta, aside, className = '' }: PageHeaderProps) {
   return (
-    <header className={`border-b border-line ${className}`.trim()}>
+    <header className={`relative isolate border-b border-line ${className}`.trim()}>
+      {/* Monogramme monumental de la charte, en filigrane : la même signature
+          d'en-tête que l'accueil. Calque coupé à l'en-tête. */}
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <span className="kt-watermark" />
+      </div>
       {/* Deux colonnes sur grand écran SEULEMENT si un `aside` est fourni ;
           sinon, une colonne unique (le texte garde sa largeur de lecture). */}
       <div

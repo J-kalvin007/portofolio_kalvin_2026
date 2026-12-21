@@ -3,6 +3,9 @@
 /* Système de design : rôles de couleur, échelles, élévations (voir le fichier). */
 @import "./design-system.css";
 
+/* Éléments de la charte graphique : monogramme, filigrane, sceau, pictogrammes. */
+@import "./brand.css";
+
 /* Mode sombre piloté par la classe `.dark` posée sur <html>.
    `:where(.dark, .dark *)` couvre l'élément porteur lui-même et ses
    descendants, avec une spécificité nulle. */
@@ -36,6 +39,9 @@
   --font-display: var(--font-sans);
   --font-serif: var(--font-sans);
   --font-mono: var(--font-sans);
+  /* Police d'accent de la charte : Bodoni Moda (classe `font-accent`).
+     Accroches et citations seulement, jamais sous 24 px (lib/fonts.ts). */
+  --font-accent: var(--font-bodoni), Georgia, 'Times New Roman', serif;
 }
 
 @layer base {

@@ -19,11 +19,12 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { FEATURED_PROJECTS, PROJECTS, TECH_USAGE } from '@/lib/data/projects';
-import { SKILLS } from '@/lib/data/skills';
+import { SKILLS, type SkillCategory } from '@/lib/data/skills';
 import { CV_PATH } from '@/lib/site';
 import { padNumber } from '@/lib/format';
 import ProjectTicket from '@/components/project/ProjectTicket';
 import Arrow from '@/components/ui/Arrow';
+import Picto, { type PictoName } from '@/components/ui/Picto';
 import SectionHead from '@/components/ui/SectionHead';
 import TechIcon from '@/components/ui/TechIcon';
 import { BUTTON_PRIMARY, COLUMN_HEADING, CONTAINER, LINK_SECONDARY, OVERLINE } from '@/components/ui/styles';
@@ -49,7 +50,12 @@ export function HeroSection() {
   return (
     // `aria-labelledby` relie la section à son titre : les lecteurs d'écran
     // l'annoncent comme une région nommée, navigable au clavier.
-    <section aria-labelledby="home-title" className="border-b border-line">
+    <section aria-labelledby="home-title" className="relative isolate border-b border-line">
+      {/* Monogramme monumental de la charte, en filigrane derrière le reçu.
+          Calque coupé à la section : aucun défilement horizontal possible. */}
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <span className="kt-watermark" />
+      </div>
       {/* Grille : une colonne sur mobile ; dès `lg`, texte (1,3 part) et reçu
           (0,9 part) côte à côte. `pt-28` compense la barre de navigation fixe. */}
       <div className={`${CONTAINER} grid items-center gap-12 pb-16 pt-28 sm:pt-32 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.9fr)] lg:gap-16`}>
@@ -165,6 +171,14 @@ export function ProjectsSection() {
  * (lib/data/projects.ts) à partir de la stack déclarée par chaque projet.
  * Une compétence revendiquée est ainsi toujours adossée à des preuves.
  */
+/** Pictogramme de chaque famille de compétences (sprite de la charte). */
+const STACK_PICTOS: Record<SkillCategory['key'], PictoName> = {
+  frontend: 'web',
+  backend: 'api',
+  database: 'base-de-donnees',
+  devops: 'serveur',
+};
+
 export function StackSection() {
   const t = useTranslations('home.stack');
 
@@ -177,7 +191,11 @@ export function StackSection() {
           {/* Une colonne par groupe de compétences (lib/data/skills.ts). */}
           {SKILLS.map((group) => (
             <div key={group.key}>
-              <h3 className={COLUMN_HEADING}>{t(`categories.${group.key}`)}</h3>
+              {/* Pictogramme de la charte devant l'intitulé de la famille. */}
+              <h3 className={`${COLUMN_HEADING} flex items-center gap-2.5`}>
+                <Picto name={STACK_PICTOS[group.key]} className="text-brand-text" />
+                {t(`categories.${group.key}`)}
+              </h3>
               <ul className="mt-3 grid gap-2">
                 {group.skills.map((skill) => {
                   // Nombre de projets utilisant cette technologie ; 0 si

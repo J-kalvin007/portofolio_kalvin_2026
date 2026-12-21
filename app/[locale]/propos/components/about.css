@@ -773,12 +773,19 @@
 }
 
 .ab-principle-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   margin: 0;
   color: var(--ds-ink);
   font-size: 1.0625rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   text-wrap: balance;
+}
+
+.ab-principle-picto {
+  color: var(--ds-brand-text);
 }
 
 .ab-principle-text {
@@ -970,8 +977,13 @@
 
 .ab-quote-text {
   margin: 1rem 0 0;
-  font-size: 1.0625rem;
-  line-height: 1.65;
+  /* Citation : la police d'accent de la charte (Bodoni Moda), à 24 px au
+     moins comme elle l'exige. Une didone se lit plus grande qu'une linéale à
+     corps égal : l'interligne se resserre en conséquence. */
+  font-family: var(--font-accent);
+  font-size: 1.5rem;
+  line-height: 1.32;
+  letter-spacing: -0.005em;
   text-wrap: pretty;
 }
 .ab-quote-text p {

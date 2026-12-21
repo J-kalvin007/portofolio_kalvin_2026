@@ -47,8 +47,11 @@ export const LINK_SECONDARY =
   'transition-colors duration-(--motion-fast) hover:border-brand-text hover:text-brand-text ' +
   FOCUS_RING;
 
-/** Surtitre : petite capitale espacée, au-dessus d'un titre. */
-export const OVERLINE = 'text-overline font-semibold uppercase text-ink-muted';
+/**
+ * Surtitre : petite capitale espacée, au-dessus d'un titre, ouverte par le
+ * carré bleu des titres de la charte graphique (`kt-mark`, app/brand.css).
+ */
+export const OVERLINE = 'kt-mark text-overline font-semibold uppercase text-ink-muted';
 
 /** Intitulé de colonne : capitales grasses sur un filet d'encre. */
 export const COLUMN_HEADING = 'border-b border-ink pb-3 text-caption font-bold uppercase tracking-[0.1em] text-ink';

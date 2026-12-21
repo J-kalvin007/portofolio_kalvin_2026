@@ -1,6 +1,7 @@
 /**
  * @file fonts.ts
- * @description Police unique du site : **Poppins**, sur toutes les pages, sans exception.
+ * @description Polices du site : **Poppins** partout, et **Bodoni Moda** en
+ * accent pour les accroches et les citations (charte graphique).
  *
  * @architecture
  * Définie une seule fois ici, puis importée partout où un document HTML est
@@ -20,7 +21,7 @@
  * utilise effectivement.
  */
 
-import { Poppins } from 'next/font/google';
+import { Bodoni_Moda, Poppins } from 'next/font/google';
 
 /** Styles droits — toutes les graisses utilisées dans le projet. */
 export const poppins = Poppins({
@@ -47,5 +48,24 @@ export const poppinsItalic = Poppins({
   preload: false,
 });
 
-/** Classes à poser sur `<html>` : elles déclarent les variables des deux instances. */
-export const fontVariables = `${poppins.variable} ${poppinsItalic.variable}`;
+/**
+ * Police d'accent de la charte graphique : **Bodoni Moda**, une didone dont le
+ * contraste répond à celui du monogramme TK.
+ *
+ * Réservée aux accroches et aux citations, toujours à 24 px ou plus (règle de
+ * la charte, `charte_graphique/`) : jamais en texte courant, jamais dans un
+ * contrôle. Fichier variable (graisses 400 à 500 utilisées), droit et italique.
+ * **Non préchargée** : elle n'apparaît que sous la ligne de flottaison (bloc de
+ * contact, recommandations), le navigateur la télécharge à la première
+ * utilisation sans retarder le premier affichage.
+ */
+export const bodoniModa = Bodoni_Moda({
+  subsets: ['latin'],
+  style: ['normal', 'italic'],
+  variable: '--font-bodoni',
+  display: 'swap',
+  preload: false,
+});
+
+/** Classes à poser sur `<html>` : elles déclarent les variables des trois instances. */
+export const fontVariables = `${poppins.variable} ${poppinsItalic.variable} ${bodoniModa.variable}`;

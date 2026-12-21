@@ -11,8 +11,9 @@ import { SITE_NAME, SITE_URL } from '@/lib/site';
  * `<link rel="apple-touch-icon">` complète ce manifest), et les navigateurs
  * de bureau qui proposent l'installation de la Progressive Web App.
  *
- * Toutes les icônes pointent vers la **même source** : `app/icon.png`,
- * dont les dérivés ont été générés par `sharp` dans `public/logo/`.
+ * Toutes les icônes viennent de la **charte graphique** (`charte_graphique/
+ * Logos/favicons/`) : pastille encre pour l'onglet, carré arrondi pour les
+ * applications installées, carré plein pour iOS et version « maskable ».
  * Les tailles déclarées correspondent aux dérivés effectivement présents
  * sur le disque — aucun navigateur ne cherchera une taille fantôme.
  *
@@ -76,9 +77,10 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: 'maskable',
       },
       {
-        src: '/logo/kal_logo_01.png',
-        sizes: '1080x1080',
-        type: 'image/png',
+        // Pastille de la charte graphique, en vectoriel : nette à toute taille.
+        src: '/icon.svg',
+        sizes: 'any',
+        type: 'image/svg+xml',
         purpose: 'any',
       },
       {

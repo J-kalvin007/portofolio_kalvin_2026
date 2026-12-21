@@ -113,6 +113,8 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
     icons: {
       icon: [
         { url: '/favicon.ico', sizes: 'any' },
+        // Pastille vectorielle de la charte : nette sur les écrans haute densité.
+        { url: '/icon.svg', type: 'image/svg+xml' },
         { url: '/icon.png', type: 'image/png' },
         { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
         { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

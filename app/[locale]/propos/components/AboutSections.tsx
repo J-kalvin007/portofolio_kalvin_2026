@@ -25,6 +25,7 @@
 
 import { useMessages, useTranslations } from 'next-intl';
 import SectionHead from '@/components/ui/SectionHead';
+import Picto, { type PictoName } from '@/components/ui/Picto';
 import PortraitViewer from './PortraitViewer';
 import { COLUMN_HEADING, CONTAINER } from '@/components/ui/styles';
 import { padNumber } from '@/lib/format';
@@ -182,6 +183,18 @@ export function CareerLedger() {
  */
 const METHOD_KEYS = ['business', 'system', 'delivery', 'architecture'] as const;
 
+/**
+ * Pictogramme de la charte pour chaque principe : le reçu (l'activité réelle
+ * qu'on observe), l'architecture (les parties qu'on relie), la mise en
+ * production (la livraison) et le message (la documentation qu'on transmet).
+ */
+const METHOD_PICTOS: Record<(typeof METHOD_KEYS)[number], PictoName> = {
+  business: 'recu',
+  system: 'architecture',
+  delivery: 'deploiement',
+  architecture: 'message',
+};
+
 /** Méthode de travail : quatre principes numérotés 01 à 04. */
 export function MethodSection() {
   const t = useTranslations('about_page.method');
@@ -194,7 +207,10 @@ export function MethodSection() {
           {METHOD_KEYS.map((key, position) => (
             <li key={key} className="ab-principle">
               <p className="ab-principle-num">{padNumber(position + 1)}</p>
-              <h3 className="ab-principle-title">{t(`${key}.title`)}</h3>
+              <h3 className="ab-principle-title">
+                <Picto name={METHOD_PICTOS[key]} className="ab-principle-picto" />
+                {t(`${key}.title`)}
+              </h3>
               <p className="ab-principle-text">{t(`${key}.text`)}</p>
             </li>
           ))}

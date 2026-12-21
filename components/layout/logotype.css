@@ -18,6 +18,26 @@
   text-align: start;
 }
 
+/* ── Monogramme TK ─────────────────────────────────────────────────────────
+   Dessin en masque (`.kt-mono`, app/brand.css), haut comme le nom sur ses
+   deux lignes : prénom, nom et monogramme partagent la même ligne de pied. */
+.lg-mono {
+  align-self: center;
+  height: 1.95rem;
+  margin-right: 0.1rem;
+  color: var(--ds-ink);
+  transition: color var(--motion-base) var(--ease-emphasized);
+}
+.lg:hover .lg-mono,
+a:focus-visible .lg-mono {
+  color: var(--ds-stamp);
+}
+.dark .lg:hover .lg-mono,
+.dark a:focus-visible .lg-mono {
+  /* Le bleu du tampon est trop sombre sur la nuit : sa variante lisible. */
+  color: var(--ds-brand-text);
+}
+
 /* ── Bord perforé ──────────────────────────────────────────────────────────
    Une colonne de carrés bleus, obtenue par un seul dégradé répété : aucun
    élément supplémentaire dans le HTML, aucune image à charger. Les trous sont
@@ -80,6 +100,9 @@ a:focus-visible .lg-perf {
 /* ── Pied de page : même dessin, plus d'air ───────────────────────────────── */
 .lg--footer {
   gap: 0.75rem;
+}
+.lg--footer .lg-mono {
+  height: 3rem;
 }
 .lg--footer .lg-perf {
   width: 4px;
